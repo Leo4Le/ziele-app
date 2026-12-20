@@ -26,7 +26,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 
 - [x] Kategorien/Tags mit Farben
 - [x] Wiederkehrende Aufgaben
-- [ ] Top 3 des Tages
+- [x] Top 3 des Tages
 - [ ] Rückgängig beim Löschen
 - [ ] Deadline-Countdown
 - [ ] Wochen-Review am Sonntag

@@ -8,7 +8,7 @@ import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/date
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
-import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Heute() {
@@ -80,7 +80,11 @@ export default function Heute() {
 
   const overdue = tasks.filter((t) => t.planned_date! < today)
   const visible = (t: Task) => t.status === 'open' || t.status === 'done'
-  const todays = tasks.filter((t) => t.planned_date === today && visible(t))
+  // Top 3 of the day (priority = 1) first, otherwise keep the loaded order.
+  const todays = tasks
+    .filter((t) => t.planned_date === today && visible(t))
+    .sort((a, b) => Number(b.priority === 1) - Number(a.priority === 1))
+  const topCount = todays.filter((t) => t.priority === 1).length
   const tomorrows = tasks.filter((t) => t.planned_date === tomorrow && visible(t))
 
   function addLines() {
@@ -141,7 +145,22 @@ export default function Heute() {
         empty="Noch nichts für heute geplant."
         extra={(t) => {
           const goal = goals.find((g) => g.id === t.goal_id)
-          return goal && <span className="max-w-32 truncate text-xs text-gray-500">{goal.title}</span>
+          const isTop = t.priority === 1
+          return (
+            <>
+              {goal && <span className="max-w-32 truncate text-xs text-gray-500">{goal.title}</span>}
+              <button
+                disabled={busy || (!isTop && topCount >= 3)}
+                onClick={() => void run(updateTaskOp(t.id, { priority: isTop ? null : 1 }))}
+                aria-pressed={isTop}
+                aria-label={`${t.title} ${isTop ? 'aus den Top 3 nehmen' : 'zu den Top 3'}`}
+                title={!isTop && topCount >= 3 ? 'Schon 3 Top-Aufgaben' : 'Top 3 des Tages'}
+                className={`px-1 text-lg leading-none disabled:opacity-30 ${isTop ? 'text-amber-500' : 'text-gray-300 dark:text-gray-600'}`}
+              >
+                {isTop ? '★' : '☆'}
+              </button>
+            </>
+          )
         }}
       />
 

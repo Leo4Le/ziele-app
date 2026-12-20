@@ -86,3 +86,8 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 1. ⚙ → **Wiederkehrende Aufgaben**: „Sport“ täglich, nur Mo/Mi/Fr anlegen; „Wochenplanung“ wöchentlich.
 2. **Heute** öffnen: an Mo/Mi/Fr steht „Sport“ in der Liste. **Woche**: „Wochenplanung“ steht unter „Ohne Monatsziel“.
 3. Auf dem zweiten Gerät öffnen: die Aufgaben dürfen nicht doppelt erscheinen.
+
+## 13. Top 3 testen *(nach dem nächsten Deployment)*
+
+1. In **Heute** bei bis zu drei Aufgaben auf **☆** tippen: Sie werden zu **★** und rutschen nach oben.
+2. Bei einer vierten ist der Stern ausgegraut („Schon 3 Top-Aufgaben“).
