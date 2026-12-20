@@ -12,7 +12,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 3: Verschieben aus der Vorwoche, Tagesaufgabe aus Wochenaufgabe
 - [x] Phase 3: Heute – Zuordnung zu Monatsziel/Wochenaufgabe
 - [x] Phase 4: `stats.ts` mit Tests
-- [ ] Phase 4: Statistik-Seite mit allen Diagrammen
+- [x] Phase 4: Statistik-Seite mit allen Diagrammen
 - [ ] Phase 5: PWA (Manifest, Icons, Service Worker)
 - [ ] Phase 5: Offline-Cache und Warteschlange
 - [ ] Phase 6: Monats-Recap
@@ -65,3 +65,5 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Statistik zählt Tages- **und** Wochenaufgaben. Zeitraum-Zuordnung über das geplante Datum (Tag bzw. Montag der Woche). Wochentag/Uhrzeit/Heatmap/Streaks über `completed_at` (Berlin-Zeit).
 - 2026-12-21: Aktuelle Streak darf gestern enden – heute ist noch nicht vorbei.
 - 2026-12-21: Verschoben-Quote = verschobene / alle Aufgaben im Zeitraum.
+- 2026-12-21: Statistik lädt alle Zeilen seitenweise (`fetchAll`, je 1000), weil Supabase pro Abfrage max. 1000 Zeilen liefert.
+- 2026-12-21: Heatmap zeigt den gewählten Zeitraum. Diagramme einfarbig (eine Datenreihe je Diagramm), Heatmap als einfarbige Hell-→-Dunkel-Skala mit eigenen Dark-Mode-Stufen.

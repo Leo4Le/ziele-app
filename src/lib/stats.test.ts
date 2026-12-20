@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { byHour, byWeekday, completionRate, dailyDone, goalProgress, periodTasks, streaks, weeklyRates } from './stats'
+import { byHour, byWeekday, completionRate, dailyDone, goalProgress, periodRange, periodTasks, streaks, weeklyRates } from './stats'
 
 const goal = (over: Partial<Goal> = {}): Goal =>
   ({ id: 'g1', status: 'open', ...over }) as Goal
@@ -115,5 +115,17 @@ describe('streaks', () => {
 
   it('current streak is 0 after a missed day', () => {
     expect(streaks(days, '2026-12-21')).toEqual({ current: 0, longest: 3 })
+  })
+})
+
+describe('periodRange', () => {
+  const today = '2026-12-16' // Wednesday
+  it.each([
+    ['week', '2026-12-14', '2026-12-20'],
+    ['month', '2026-12-01', '2026-12-31'],
+    ['3months', '2026-10-01', '2026-12-31'],
+    ['year', '2026-01-01', '2026-12-31'],
+  ] as const)('%s', (kind, from, to) => {
+    expect(periodRange(kind, today)).toEqual({ from, to })
   })
 })

@@ -34,3 +34,8 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 2. Tippe bei einer Aufgabe auf **→ heute**. Unter **Heute** steht sie jetzt als Tagesaufgabe.
 3. Mit ‹ eine Woche zurück, dort eine Aufgabe anlegen, mit **zur aktuellen Woche** zurück. Oben erscheint „Unerledigte Aufgaben in diese Woche verschieben?“ → **Ausgewählte verschieben**.
 4. Unter **Monat** zeigt das Ziel jetzt 0/2 (bzw. 0/3) und die Wochenaufgaben beim Aufklappen.
+
+## 5. Statistik ansehen *(nach dem nächsten Deployment)*
+
+1. Hak ein paar Aufgaben ab, öffne **Statistik** und wechsle zwischen den Zeiträumen.
+2. Prüfe grob: Quote, Wochentag-Balken und Uhrzeit-Balken passen zu dem, was du abgehakt hast.

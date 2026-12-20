@@ -1,7 +1,7 @@
 // Pure functions: tasks/goals in, numbers out. Tested in stats.test.ts.
 // Dates are 'YYYY-MM-DD' strings (Europe/Berlin), ranges inclusive.
 import type { Goal, Task } from '../types'
-import { addDays, berlinDateHour, monday, weekdayIndex } from './dates'
+import { addDays, addMonths, berlinDateHour, monday, monthStart, weekdayIndex } from './dates'
 
 /** Progress of a monthly goal from its linked week tasks (moved ones live on as their copy). */
 export function goalProgress(goal: Goal, tasks: Task[]) {
@@ -89,4 +89,22 @@ export function streaks(days: Map<string, number>, today: string) {
     day = addDays(day, -1)
   }
   return { current, longest }
+}
+
+export type PeriodKind = 'week' | 'month' | '3months' | 'year'
+
+/** Inclusive date range for a period containing `today`. */
+export function periodRange(kind: PeriodKind, today: string) {
+  const month = monthStart(today)
+  const monthEnd = addDays(addMonths(month, 1), -1)
+  switch (kind) {
+    case 'week':
+      return { from: monday(today), to: addDays(monday(today), 6) }
+    case 'month':
+      return { from: month, to: monthEnd }
+    case '3months':
+      return { from: addMonths(month, -2), to: monthEnd }
+    case 'year':
+      return { from: `${today.slice(0, 4)}-01-01`, to: `${today.slice(0, 4)}-12-31` }
+  }
 }
