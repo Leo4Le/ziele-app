@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
 import SyncBanner from './components/SyncBanner'
+import ThemeToggle from './components/ThemeToggle'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
@@ -37,7 +38,8 @@ export default function App() {
           {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
           <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
             <SyncBanner />
-            <div className="flex justify-end">
+            <div className="flex items-center justify-end gap-2">
+              <ThemeToggle />
               <button
                 onClick={() => {
                   const waiting = pending().length
