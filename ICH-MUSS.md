@@ -54,3 +54,8 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 2. Flugmodus an. App schließen und neu öffnen: Sie startet, oben steht **Offline**, deine Aufgaben sind da.
 3. Offline eine Aufgabe anlegen und eine abhaken. Oben steht „2 Änderungen warten“.
 4. Flugmodus aus. Nach ein paar Sekunden verschwindet der Hinweis. Am PC nach dem Neuladen prüfen: beide Änderungen sind da.
+
+## 8. Rückblick ansehen *(nach dem nächsten Deployment)*
+
+1. Öffne **Rückblick**. Er zeigt den letzten abgeschlossenen Monat (jetzt: November – vermutlich noch leer, weil die App erst seit Dezember läuft).
+2. Ab dem 1. Januar steht in **Heute** „Dein Recap für Dezember ist da →“. Tippe darauf und wische durch die Karten.

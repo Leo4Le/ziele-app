@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import RecapHint from '../components/RecapHint'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
@@ -96,6 +97,7 @@ export default function Heute() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Heute</h1>
+      <RecapHint />
       <ErrorBox error={error} />
 
       {overdue.length > 0 && (

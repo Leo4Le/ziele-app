@@ -15,7 +15,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 4: Statistik-Seite mit allen Diagrammen
 - [x] Phase 5: PWA (Manifest, Icons, Service Worker)
 - [x] Phase 5: Offline-Cache und Warteschlange
-- [ ] Phase 6: Monats-Recap
+- [x] Phase 6: Monats-Recap
 - [ ] Phase 6: Jahresrückblick inkl. Wortzählung
 - [ ] Phase 7: Dark-Mode-Umschalter
 - [ ] Phase 7: Animation beim Abhaken
@@ -73,3 +73,5 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Konfliktregel vereinfacht: die zuletzt beim Server ankommende Änderung gewinnt (`updated_at` setzt der Trigger beim Abspielen). Für einen Nutzer auf zwei Geräten ausreichend.
 - 2026-12-21: Vom Server abgelehnte Offline-Änderungen blockieren die Warteschlange nicht, sondern werden verworfen und rot angezeigt. Beim Abmelden werden Cache und Warteschlange gelöscht (mit Rückfrage, falls noch etwas wartet).
 - 2026-12-21: Offline-Daten gehören einem Konto (`offline-owner`). Meldet sich ein anderes Konto an, werden Cache und Warteschlange verworfen, bevor etwas abgespielt wird (Befund aus der automatischen Sicherheitsprüfung).
+- 2026-12-21: Recap-Hinweis „Dein Recap für … ist da“ erscheint in Heute an den Tagen 1–7 eines Monats, ausblendbar (gemerkt pro Gerät).
+- 2026-12-21: „Erstellt“ im Recap zählt nach `created_at` (Berlin-Datum), alle anderen Recap-Zahlen nach geplantem Datum bzw. `completed_at`. Wortzählung trennt auch an Bindestrichen („Mathe-Klausur“ → mathe, klausur); bei Gleichstand alphabetisch.

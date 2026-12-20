@@ -11,7 +11,7 @@ import Woche from './pages/Woche'
 import Monat from './pages/Monat'
 // Charts (recharts) are heavy: load these pages only when opened.
 const Statistik = lazy(() => import('./pages/Statistik'))
-import Rueckblick from './pages/Rueckblick'
+const Rueckblick = lazy(() => import('./pages/Rueckblick'))
 
 export default function App() {
   // undefined = still checking the stored session
