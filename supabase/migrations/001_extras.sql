@@ -49,13 +49,22 @@ alter table public.tasks add column if not exists notes text;
 alter table public.tasks add column if not exists checklist jsonb not null default '[]'
   check (jsonb_typeof(checklist) = 'array');
 alter table public.tasks add column if not exists estimate_minutes smallint check (estimate_minutes > 0);
-alter table public.tasks add column if not exists recurring_id uuid references public.recurring_tasks (id) on delete set null;
+alter table public.tasks add column if not exists recurring_id uuid;
+
+-- Eine Aufgabe darf nur auf eine Wiederholung DESSELBEN Kontos verweisen (zusammengesetzter Fremdschlüssel).
+alter table public.recurring_tasks drop constraint if exists recurring_tasks_id_user_key;
+alter table public.recurring_tasks add constraint recurring_tasks_id_user_key unique (id, user_id);
+alter table public.tasks drop constraint if exists tasks_recurring_owner_fk;
+alter table public.tasks add constraint tasks_recurring_owner_fk foreign key (recurring_id, user_id)
+  references public.recurring_tasks (id, user_id) on delete set null (recurring_id);
 
 -- Jede Wiederholung höchstens einmal pro Tag bzw. Woche (auch wenn zwei Geräte gleichzeitig erzeugen).
--- user_id im Index: ein fremdes Konto kann mit einer fremden recurring_id keinen Platz des Besitzers belegen.
-create unique index if not exists tasks_recurring_day_idx on public.tasks (user_id, recurring_id, planned_date)
+-- drop + create, damit ein erneutes Ausführen immer die aktuelle Definition hat.
+drop index if exists public.tasks_recurring_day_idx;
+create unique index tasks_recurring_day_idx on public.tasks (user_id, recurring_id, planned_date)
   where recurring_id is not null and level = 'day';
-create unique index if not exists tasks_recurring_week_idx on public.tasks (user_id, recurring_id, planned_week)
+drop index if exists public.tasks_recurring_week_idx;
+create unique index tasks_recurring_week_idx on public.tasks (user_id, recurring_id, planned_week)
   where recurring_id is not null and level = 'week';
 
 -- updated_at-Trigger (Funktion aus schema.sql)
