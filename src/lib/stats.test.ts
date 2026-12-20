@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { goalProgress } from './stats'
+import { byHour, byWeekday, completionRate, dailyDone, goalProgress, periodTasks, streaks, weeklyRates } from './stats'
 
 const goal = (over: Partial<Goal> = {}): Goal =>
   ({ id: 'g1', status: 'open', ...over }) as Goal
@@ -26,5 +26,94 @@ describe('goalProgress', () => {
 
   it('is 0% without tasks', () => {
     expect(goalProgress(goal(), [])).toEqual({ done: 0, total: 0, percent: 0 })
+  })
+})
+
+
+const t = (over: Partial<Task>) =>
+  ({ id: crypto.randomUUID(), level: 'day', goal_id: null, status: 'open', completed_at: null, ...over }) as Task
+
+describe('periodTasks', () => {
+  it('uses planned_date for day tasks and planned_week for week tasks', () => {
+    const tasks = [
+      t({ planned_date: '2026-12-01' }),
+      t({ planned_date: '2026-11-30' }),
+      t({ level: 'week', planned_week: '2026-11-30' }),
+    ]
+    expect(periodTasks(tasks, '2026-12-01', '2026-12-31')).toHaveLength(1)
+    expect(periodTasks(tasks, '2026-11-30', '2026-12-31')).toHaveLength(3)
+  })
+})
+
+describe('completionRate', () => {
+  it('done / (done + open + dropped); moved counted separately', () => {
+    const r = completionRate([
+      t({ status: 'done' }),
+      t({ status: 'done' }),
+      t({ status: 'open' }),
+      t({ status: 'dropped' }),
+      t({ status: 'moved' }),
+    ])
+    expect(r).toEqual({ done: 2, open: 1, dropped: 1, moved: 1, total: 5, rate: 0.5, movedRate: 0.2 })
+  })
+
+  it('rate is null when nothing counts', () => {
+    expect(completionRate([t({ status: 'moved' })]).rate).toBeNull()
+  })
+})
+
+describe('weeklyRates', () => {
+  it('one entry per ISO week in the range, null for empty weeks', () => {
+    const r = weeklyRates(
+      [t({ planned_date: '2026-12-02', status: 'done' }), t({ planned_date: '2026-12-03' })],
+      '2026-11-30',
+      '2026-12-13',
+    )
+    expect(r).toEqual([
+      { week: '2026-11-30', rate: 0.5 },
+      { week: '2026-12-07', rate: null },
+    ])
+  })
+})
+
+describe('completion-time stats (Berlin time)', () => {
+  // 2026-12-14 is a Monday. 23:30 UTC = 00:30 Berlin next day.
+  const done = [
+    t({ status: 'done', completed_at: '2026-12-14T08:00:00Z' }), // Mo 09:00
+    t({ status: 'done', completed_at: '2026-12-14T23:30:00Z' }), // Di 00:30
+    t({ status: 'done', completed_at: '2026-12-15T09:10:00Z' }), // Di 10:10
+    t({ status: 'open', completed_at: null }),
+  ]
+
+  it('dailyDone counts by Berlin date', () => {
+    expect(dailyDone(done)).toEqual(new Map([['2026-12-14', 1], ['2026-12-15', 2]]))
+  })
+
+  it('byWeekday is Monday-first', () => {
+    expect(byWeekday(done)).toEqual([1, 2, 0, 0, 0, 0, 0])
+  })
+
+  it('byHour uses the Berlin hour', () => {
+    const h = byHour(done)
+    expect([h[0], h[9], h[10]]).toEqual([1, 1, 1])
+    expect(h.reduce((a, b) => a + b)).toBe(3)
+  })
+})
+
+describe('streaks', () => {
+  const days = new Map([
+    ['2026-12-10', 1],
+    ['2026-12-11', 2],
+    ['2026-12-12', 1],
+    ['2026-12-18', 1],
+    ['2026-12-19', 3],
+  ])
+
+  it('current streak may end yesterday (today is not over yet)', () => {
+    expect(streaks(days, '2026-12-20')).toEqual({ current: 2, longest: 3 })
+  })
+
+  it('current streak is 0 after a missed day', () => {
+    expect(streaks(days, '2026-12-21')).toEqual({ current: 0, longest: 3 })
   })
 })

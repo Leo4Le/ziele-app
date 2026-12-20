@@ -7,6 +7,21 @@ export function berlinToday(now = new Date()): string {
   return berlinFormat.format(now) // en-CA formats as YYYY-MM-DD
 }
 
+const berlinHourFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Berlin',
+  hour: '2-digit',
+  hourCycle: 'h23',
+})
+
+/** Berlin calendar date and hour (0–23) of an ISO timestamp. */
+export function berlinDateHour(timestamp: string): { date: string; hour: number } {
+  const d = new Date(timestamp)
+  return { date: berlinToday(d), hour: Number(berlinHourFormat.format(d)) }
+}
+
+/** 0 = Monday … 6 = Sunday */
+export const weekdayIndex = (date: string) => (utc(date).getUTCDay() + 6) % 7
+
 // Parse as UTC midnight so arithmetic never depends on the device's timezone.
 const utc = (date: string) => new Date(`${date}T00:00:00Z`)
 const iso = (d: Date) => d.toISOString().slice(0, 10)

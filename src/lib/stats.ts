@@ -1,5 +1,7 @@
 // Pure functions: tasks/goals in, numbers out. Tested in stats.test.ts.
+// Dates are 'YYYY-MM-DD' strings (Europe/Berlin), ranges inclusive.
 import type { Goal, Task } from '../types'
+import { addDays, berlinDateHour, monday, weekdayIndex } from './dates'
 
 /** Progress of a monthly goal from its linked week tasks (moved ones live on as their copy). */
 export function goalProgress(goal: Goal, tasks: Task[]) {
@@ -8,4 +10,83 @@ export function goalProgress(goal: Goal, tasks: Task[]) {
   const total = linked.length
   const percent = goal.status === 'done' ? 100 : total ? Math.round((done / total) * 100) : 0
   return { done, total, percent }
+}
+
+/** The date a task was planned for: its day, or the Monday of its week. */
+export const plannedOn = (t: Task) => (t.level === 'day' ? t.planned_date : t.planned_week) ?? ''
+
+/** Tasks planned within [from, to]. */
+export const periodTasks = (tasks: Task[], from: string, to: string) =>
+  tasks.filter((t) => plannedOn(t) >= from && plannedOn(t) <= to)
+
+/** Umsetzungsquote = done / (done + open + dropped). Moved tasks are not failures, reported separately. */
+export function completionRate(tasks: Task[]) {
+  const count = (s: Task['status']) => tasks.filter((t) => t.status === s).length
+  const done = count('done')
+  const open = count('open')
+  const dropped = count('dropped')
+  const moved = count('moved')
+  const counted = done + open + dropped
+  return {
+    done,
+    open,
+    dropped,
+    moved,
+    total: tasks.length,
+    rate: counted ? done / counted : null,
+    movedRate: tasks.length ? moved / tasks.length : null,
+  }
+}
+
+/** Completion rate per ISO week (Monday) within [from, to]. */
+export function weeklyRates(tasks: Task[], from: string, to: string) {
+  const result: { week: string; rate: number | null }[] = []
+  for (let week = monday(from); week <= to; week = addDays(week, 7)) {
+    result.push({ week, rate: completionRate(periodTasks(tasks, week, addDays(week, 6))).rate })
+  }
+  return result
+}
+
+const completed = (tasks: Task[]) =>
+  tasks.filter((t) => t.status === 'done' && t.completed_at).map((t) => berlinDateHour(t.completed_at!))
+
+/** Done tasks per Berlin calendar day of completion. */
+export function dailyDone(tasks: Task[]) {
+  const map = new Map<string, number>()
+  for (const { date } of completed(tasks)) map.set(date, (map.get(date) ?? 0) + 1)
+  return map
+}
+
+/** Done tasks per weekday of completion, Monday first. */
+export function byWeekday(tasks: Task[]) {
+  const counts = Array<number>(7).fill(0)
+  for (const { date } of completed(tasks)) counts[weekdayIndex(date)]++
+  return counts
+}
+
+/** Done tasks per hour of completion (0–23, Berlin). */
+export function byHour(tasks: Task[]) {
+  const counts = Array<number>(24).fill(0)
+  for (const { hour } of completed(tasks)) counts[hour]++
+  return counts
+}
+
+/** Streaks of days with ≥1 done task. The current streak may end yesterday, since today isn't over. */
+export function streaks(days: Map<string, number>, today: string) {
+  const sorted = [...days.keys()].filter((d) => days.get(d)! > 0).sort()
+  let longest = 0
+  let run = 0
+  let prev = ''
+  for (const d of sorted) {
+    run = prev && addDays(prev, 1) === d ? run + 1 : 1
+    longest = Math.max(longest, run)
+    prev = d
+  }
+  let current = 0
+  let day = days.get(today) ? today : addDays(today, -1)
+  while (days.get(day)) {
+    current++
+    day = addDays(day, -1)
+  }
+  return { current, longest }
 }
