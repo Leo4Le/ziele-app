@@ -6,6 +6,7 @@ import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
+import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
@@ -25,6 +26,7 @@ export default function Heute() {
   const [link, setLink] = useState('')
 
   const load = useCallback(async () => {
+    await ensureRecurring(today)
     const [t, g, w] = await Promise.all([
       cachedRows<Task>(
         'heute:day',

@@ -6,6 +6,7 @@ import { useRunner } from '../hooks/useRunner'
 import { useTags } from '../hooks/useTags'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
+import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
@@ -22,6 +23,7 @@ export default function Woche() {
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
+    await ensureRecurring(today)
     const months = [monthStart(week), monthStart(addDays(week, 6))]
     const [t, g] = await Promise.all([
       cachedRows<Task>(
@@ -49,7 +51,7 @@ export default function Woche() {
       setGoals(g.data)
     }
     return t.error ? t : g
-  }, [week])
+  }, [week, today])
   const { busy, error, run, reload } = useRunner(load)
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)

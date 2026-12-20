@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import RecurringManager from '../components/RecurringManager'
 import TagManager from '../components/TagManager'
 import { ErrorBox } from '../components/TaskList'
 import { berlinToday } from '../lib/dates'
@@ -29,6 +30,7 @@ export default function Einstellungen() {
       <h1 className="text-2xl font-bold">Einstellungen</h1>
       <ErrorBox error={error} />
       <TagManager />
+      <RecurringManager />
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Backup</h2>
         <p className="text-sm text-gray-500">Alle Ziele und Aufgaben als JSON-Datei herunterladen.</p>

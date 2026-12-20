@@ -80,3 +80,9 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 
 1. ⚙ → **Kategorien**: z. B. „Uni“, „Sport“, „Privat“ anlegen, eine Farbe ändern.
 2. In **Heute** bei einer Aufgabe auf **…** tippen → Kategorie anhaken → **Speichern**. Unter dem Titel erscheint ein farbiger Punkt mit dem Namen.
+
+## 12. Wiederkehrende Aufgaben testen *(nach Migration 001 und dem nächsten Deployment)*
+
+1. ⚙ → **Wiederkehrende Aufgaben**: „Sport“ täglich, nur Mo/Mi/Fr anlegen; „Wochenplanung“ wöchentlich.
+2. **Heute** öffnen: an Mo/Mi/Fr steht „Sport“ in der Liste. **Woche**: „Wochenplanung“ steht unter „Ohne Monatsziel“.
+3. Auf dem zweiten Gerät öffnen: die Aufgaben dürfen nicht doppelt erscheinen.
