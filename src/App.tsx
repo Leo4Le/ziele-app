@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
@@ -7,7 +7,8 @@ import Heute from './pages/Heute'
 import Login from './pages/Login'
 import Woche from './pages/Woche'
 import Monat from './pages/Monat'
-import Statistik from './pages/Statistik'
+// Charts (recharts) are heavy: load these pages only when opened.
+const Statistik = lazy(() => import('./pages/Statistik'))
 import Rueckblick from './pages/Rueckblick'
 
 export default function App() {
@@ -37,15 +38,17 @@ export default function App() {
                 Abmelden
               </button>
             </div>
-            <Routes>
-              <Route path="/" element={<Navigate to="/heute" replace />} />
-              <Route path="/heute" element={<Heute />} />
-              <Route path="/woche" element={<Woche />} />
-              <Route path="/monat" element={<Monat />} />
-              <Route path="/statistik" element={<Statistik />} />
-              <Route path="/rueckblick" element={<Rueckblick />} />
-              <Route path="*" element={<Navigate to="/heute" replace />} />
-            </Routes>
+            <Suspense fallback={<p className="text-gray-500">Lädt …</p>}>
+              <Routes>
+                <Route path="/" element={<Navigate to="/heute" replace />} />
+                <Route path="/heute" element={<Heute />} />
+                <Route path="/woche" element={<Woche />} />
+                <Route path="/monat" element={<Monat />} />
+                <Route path="/statistik" element={<Statistik />} />
+                <Route path="/rueckblick" element={<Rueckblick />} />
+                <Route path="*" element={<Navigate to="/heute" replace />} />
+              </Routes>
+            </Suspense>
           </main>
         </div>
       ) : (
