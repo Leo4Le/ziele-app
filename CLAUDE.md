@@ -1,0 +1,209 @@
+# CLAUDE.md – Ziele-App (To-do-App mit Monats-, Wochen- und Tagesplanung)
+
+## Worum es geht
+
+Eine persönliche To-do-App für **Handy und PC**. Der Nutzer schreibt sich **Monatsziele** auf, bricht sie in **Wochenaufgaben** herunter und legt bei Bedarf (z. B. vor einer Deadline) schnell einen **Tagesplan** an. Eine **Statistik-Seite** zeigt, wie viel von dem Geplanten tatsächlich umgesetzt wurde. Dazu gibt es einen **Monats-Recap** und einen **Jahresrückblick**.
+
+Es gibt genau einen Nutzer (den Besitzer). Beide Geräte müssen **denselben Datenstand** haben.
+
+Sprache der Oberfläche: **Deutsch**. Zeitzone: **Europe/Berlin**. Wochen beginnen am **Montag** (ISO-Kalenderwochen).
+
+---
+
+## Technik (festgelegt)
+
+| Bereich | Entscheidung |
+|---|---|
+| Frontend | React + TypeScript + Vite |
+| PWA | `vite-plugin-pwa` (installierbar auf Handy und PC, App-Icon, Offline-Start) |
+| Daten und Sync | Supabase (Postgres + Auth), kostenloser Tarif |
+| Login | Supabase Auth mit E-Mail (Magic Link) – nur der Besitzer nutzt die App |
+| Routing | `HashRouter` (wegen GitHub Pages, sonst 404 beim Neuladen von Unterseiten) |
+| Diagramme | Recharts |
+| Datum | date-fns (mit `de`-Locale) |
+| Styling | Tailwind CSS, mobile-first, Dark Mode |
+| Hosting | GitHub Pages unter `https://<github-name>.github.io/<repo-name>/` |
+| Deployment | GitHub Actions: bei jedem Push auf `main` bauen und auf Pages veröffentlichen |
+
+### Wichtige Hinweise zu GitHub Pages
+- In `vite.config.ts` muss `base: '/<repo-name>/'` gesetzt sein.
+- Auch im PWA-Manifest `start_url` und `scope` auf `/<repo-name>/` setzen.
+- Supabase-URL und Anon-Key kommen als `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` aus den **GitHub Repository Secrets** in den Build. Lokal stehen sie in `.env.local` (steht in `.gitignore`, wird nie committet).
+- Der Anon-Key darf im Frontend stehen, **aber nur, wenn Row Level Security (RLS) auf allen Tabellen aktiv ist**. Das ist Pflicht.
+- In Supabase unter Authentication → URL Configuration die GitHub-Pages-Adresse und `http://localhost:5173` als Redirect-URLs eintragen.
+
+### Offline-Verhalten
+- Die App startet auch ohne Netz (PWA-Cache).
+- Daten werden lokal zwischengespeichert (z. B. IndexedDB über `idb-keyval` oder TanStack Query mit Persistenz). Änderungen ohne Netz werden in einer Warteschlange gesammelt und beim nächsten Online-Gehen an Supabase geschickt.
+- Konfliktregel: Der zuletzt geänderte Stand gewinnt (`updated_at`).
+- Offline-Unterstützung ist **Phase 5**, nicht Teil des ersten Prototyps.
+
+---
+
+## Datenmodell
+
+Ohne diese Felder funktioniert die Statistik nicht. Deshalb von Anfang an genau so umsetzen.
+
+### Tabelle `goals` (Monatsziele)
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `id` | uuid | Primärschlüssel |
+| `user_id` | uuid | Besitzer (für RLS) |
+| `title` | text | Name des Ziels |
+| `description` | text, optional | |
+| `month` | date | Erster Tag des Monats, z. B. `2027-01-01` |
+| `status` | text | `open`, `done`, `dropped` |
+| `color` | text, optional | Farbe zur Zuordnung in der Oberfläche |
+| `created_at` | timestamptz | |
+| `completed_at` | timestamptz, optional | |
+| `updated_at` | timestamptz | |
+
+### Tabelle `tasks` (Wochen- und Tagesaufgaben)
+| Feld | Typ | Bedeutung |
+|---|---|---|
+| `id` | uuid | Primärschlüssel |
+| `user_id` | uuid | Besitzer (für RLS) |
+| `title` | text | |
+| `level` | text | `week` oder `day` |
+| `goal_id` | uuid, optional | Verknüpfung zum Monatsziel |
+| `parent_task_id` | uuid, optional | Tagesaufgabe → Wochenaufgabe |
+| `planned_week` | date, optional | Montag der Woche (bei `level = week`) |
+| `planned_date` | date, optional | Tag (bei `level = day`) |
+| `status` | text | `open`, `done`, `moved`, `dropped` |
+| `moved_to_id` | uuid, optional | Bei `moved`: Verweis auf die neue Aufgabe |
+| `priority` | smallint, optional | 1 = wichtig, 2 = normal, 3 = niedrig |
+| `deadline` | timestamptz, optional | |
+| `created_at` | timestamptz | |
+| `completed_at` | timestamptz, optional | Genaue Uhrzeit des Abhakens – wichtig für die Statistik |
+| `updated_at` | timestamptz | |
+
+### Regeln
+- **Verschieben** erzeugt eine **neue** Aufgabe in der Zielwoche bzw. am Zieltag. Die alte bekommt `status = moved` und `moved_to_id`. So bleibt nachvollziehbar, was ursprünglich geplant war.
+- **Umsetzungsquote** = `done / (done + open + dropped)` in einem Zeitraum. Verschobene Aufgaben zählen **nicht** als Fehlschlag, sondern werden separat ausgewiesen.
+- Der Fortschritt eines Monatsziels ergibt sich aus den erledigten verknüpften Wochenaufgaben (oder wird manuell auf `done` gesetzt).
+- Alle Datumsberechnungen in Europe/Berlin, nicht in UTC.
+
+### Sicherheit
+- RLS auf allen Tabellen aktivieren.
+- Policies: Lesen, Einfügen, Ändern und Löschen nur, wenn `user_id = auth.uid()`.
+- Das SQL für Tabellen und Policies liegt in `supabase/schema.sql` im Repo, damit es nachvollziehbar ist.
+
+---
+
+## Ansichten
+
+Navigation unten (Handy) bzw. seitlich (PC): **Heute · Woche · Monat · Statistik · Rückblick**
+
+### 1. Heute (Tagesplan)
+- Liste der Aufgaben für heute, abhaken mit einem Tipp.
+- **Schnell-Eingabe:** großes Textfeld, **jede Zeile wird eine Aufgabe**. Umschalter „für heute / für morgen“ (für den Abend vor einer Deadline).
+- Optional: Aufgabe einem Monatsziel oder einer Wochenaufgabe zuordnen.
+- Unerledigtes von gestern wird oben angezeigt mit „auf heute übernehmen“ oder „streichen“.
+
+### 2. Woche
+- Aufgaben der aktuellen Kalenderwoche, gruppiert nach Monatsziel.
+- Wochenwechsel mit Pfeilen (KW anzeigen).
+- Am Wochenende bzw. beim Öffnen einer neuen Woche: „Unerledigte Aufgaben in diese Woche verschieben?“ mit Auswahl pro Aufgabe.
+- Aus einer Wochenaufgabe kann man mit einem Klick eine Tagesaufgabe machen.
+
+### 3. Monat
+- 3–5 Monatsziele mit Fortschrittsbalken.
+- Ziel anlegen, bearbeiten, als erledigt oder gestrichen markieren.
+- Pro Ziel: zugehörige Wochenaufgaben aufklappbar.
+
+### 4. Statistik
+Zeitraum wählbar: diese Woche, dieser Monat, letzte 3 Monate, dieses Jahr.
+- **Umsetzungsquote** (Prozent, groß) und Verlauf pro Woche als Liniendiagramm.
+- **Produktivität nach Wochentag:** Balkendiagramm, erledigte Aufgaben pro Mo–So.
+- **Produktivität nach Uhrzeit:** wann wird am meisten abgehakt (aus `completed_at`).
+- **Heatmap** im Stil des GitHub-Contribution-Graphs: ein Kästchen pro Tag, Farbe nach Anzahl erledigter Aufgaben.
+- **Quote pro Monatsziel.**
+- **Streaks:** aktuelle und längste Serie von Tagen mit mindestens einer erledigten Aufgabe.
+- **Verschoben-Quote:** wie oft Aufgaben verschoben werden.
+
+### 5. Rückblick (Monats-Recap und Jahresrückblick)
+Aufgemacht als Abfolge von Karten zum Durchwischen (ähnlich „Wrapped“), auf dem PC als scrollbare Seite.
+
+**Monats-Recap** (für jeden abgeschlossenen Monat abrufbar; am Monatsanfang Hinweis „Dein Recap für Dezember ist da“):
+- Aufgaben erstellt / erledigt / verschoben / gestrichen
+- Umsetzungsquote, verglichen mit dem Vormonat (↑ / ↓)
+- Monatsziele erreicht (x von y), mit Liste
+- Produktivster Tag (Datum mit den meisten erledigten Aufgaben)
+- Produktivster Wochentag und produktivste Tageszeit
+- Längste Streak im Monat
+- **Häufigste Wörter** in den Aufgabentiteln (Top 10, als Wortwolke oder Liste)
+- Aufgabe, die am häufigsten verschoben wurde
+
+**Jahresrückblick** (ab Dezember und für vergangene Jahre abrufbar):
+- Alles aus dem Monats-Recap, aufs Jahr gerechnet
+- Bester und schwächster Monat (nach Quote und nach Anzahl)
+- Quote pro Monat als Diagramm
+- Jahres-Heatmap
+- Häufigste Wörter des Jahres (Top 20) und Wörter pro Monat
+- Alle erreichten Monatsziele des Jahres
+- Gesamtzahl Tage mit mindestens einer erledigten Aufgabe
+
+**Wortzählung:**
+- Titel kleinschreiben, Satzzeichen entfernen, an Leerzeichen trennen.
+- **Deutsche Stoppwörter** herausfiltern (der, die, das, und, für, mit, zu, an, auf, ein, eine, noch, machen, …). Liste in `src/lib/stopwords.ts`.
+- Wörter mit weniger als 3 Buchstaben ignorieren.
+- Berechnung im Frontend aus den geladenen Aufgaben (bei einem Nutzer reicht das).
+
+---
+
+## Projektstruktur (Vorschlag)
+
+```
+src/
+  components/      Wiederverwendbare UI-Teile
+  pages/           Heute, Woche, Monat, Statistik, Rueckblick, Login
+  lib/
+    supabase.ts    Supabase-Client
+    dates.ts       Wochen-/Monatsberechnung, Zeitzone
+    stats.ts       Alle Statistik- und Recap-Berechnungen (reine Funktionen)
+    stopwords.ts   Deutsche Stoppwortliste
+  hooks/           Datenabfragen (useTasks, useGoals …)
+  types.ts         TypeScript-Typen für Goal, Task
+supabase/
+  schema.sql       Tabellen, Indizes, RLS-Policies
+.github/workflows/
+  deploy.yml       Build und Veröffentlichung auf GitHub Pages
+```
+
+`stats.ts` enthält **reine Funktionen** (Aufgabenliste rein, Kennzahlen raus) und bekommt Unit-Tests mit Vitest, weil sich dort am leichtesten Fehler einschleichen (Wochengrenzen, Zeitzonen, Quoten).
+
+---
+
+## Reihenfolge der Umsetzung
+
+1. **Grundgerüst:** Vite + React + TS + Tailwind, HashRouter, Navigation, Deployment auf GitHub Pages läuft (leere Seiten sind ok).
+2. **Supabase:** `schema.sql`, RLS, Login per Magic Link, Aufgaben anlegen/abhaken/löschen in der Ansicht **Heute** inkl. Schnell-Eingabe.
+3. **Woche und Monat:** Monatsziele, Wochenaufgaben, Verknüpfungen, Verschieben.
+4. **Statistik-Seite** mit allen Diagrammen, `stats.ts` mit Tests.
+5. **PWA und Offline:** Manifest, Icons, Service Worker, lokaler Cache, Warteschlange für Offline-Änderungen.
+6. **Rückblick:** Monats-Recap und Jahresrückblick inkl. Wortzählung.
+7. **Feinschliff:** Dark Mode, Animationen beim Abhaken, Export der Daten als JSON (Backup).
+
+Nach jeder Phase: lokal testen (`npm run dev`), dann pushen, dann auf dem Handy prüfen.
+
+---
+
+## Arbeitsweise für Claude Code
+
+- Der Nutzer ist Informatik-Student, aber bei Einrichtung (Supabase, GitHub, Terminal) **einfache, nummerierte Einzelschritte** geben, wenige auf einmal, Menünamen genau so, wie sie in der jeweiligen Oberfläche heißen.
+- Schritte, die der Nutzer selbst im Browser machen muss (Supabase-Projekt anlegen, Secrets in GitHub eintragen, Pages aktivieren), klar als solche kennzeichnen.
+- Keine Secrets committen. `.env.local` muss in `.gitignore` stehen.
+- Vor größeren Änderungen am Datenmodell kurz nachfragen, weil das die Statistik beeinflusst.
+- Nach jeder Phase kurz zusammenfassen, was fertig ist und was als Nächstes kommt.
+
+---
+
+## Einmalige Einrichtung durch den Nutzer (Checkliste)
+
+1. GitHub-Repo anlegen (z. B. `ziele-app`), öffentlich (für kostenloses GitHub Pages).
+2. Kostenloses Projekt auf supabase.com anlegen, Region Frankfurt (eu-central-1).
+3. Aus Supabase unter Project Settings → API die **Project URL** und den **anon public key** kopieren.
+4. Im GitHub-Repo unter Settings → Secrets and variables → Actions die beiden Werte als `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` eintragen.
+5. Im GitHub-Repo unter Settings → Pages als Source **GitHub Actions** wählen.
+6. `supabase/schema.sql` im Supabase SQL Editor ausführen (wird in Phase 2 erstellt).
+7. App-Adresse im Handy-Browser öffnen → „Zum Startbildschirm hinzufügen“.
