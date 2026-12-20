@@ -1,3 +1,220 @@
+import { useCallback, useEffect, useState } from 'react'
+import TaskList, { ErrorBox } from '../components/TaskList'
+import { useRunner } from '../hooks/useRunner'
+import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
+import { supabase } from '../lib/supabase'
+import { confirmRemove, dropOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import type { Goal, Task } from '../types'
+
 export default function Woche() {
-  return <h1 className="text-2xl font-bold">Woche</h1>
+  const today = berlinToday()
+  const thisWeek = monday(today)
+  const [week, setWeek] = useState(thisWeek)
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [text, setText] = useState('')
+  const [goalId, setGoalId] = useState('')
+  // ids of carried-over tasks the user un-ticked (default: all selected)
+  const [skipped, setSkipped] = useState<Set<string>>(new Set())
+
+  const load = useCallback(async () => {
+    const [t, g] = await Promise.all([
+      supabase
+        .from('tasks')
+        .select('*')
+        .eq('level', 'week')
+        .lte('planned_week', week)
+        // this week in any state, plus still-open tasks from earlier weeks
+        .or(`planned_week.eq.${week},status.eq.open`)
+        .order('created_at'),
+      supabase
+        .from('goals')
+        .select('*')
+        .in('month', [monthStart(week), monthStart(addDays(week, 6))])
+        .neq('status', 'dropped')
+        .order('created_at'),
+    ])
+    if (!t.error && !g.error) {
+      setTasks(t.data as Task[])
+      setGoals(g.data as Goal[])
+    }
+    return t.error ? t : g
+  }, [week])
+  const { busy, error, run, reload } = useRunner(load)
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
+    void reload()
+  }, [reload])
+
+  const current = tasks.filter((t) => t.planned_week === week && (t.status === 'open' || t.status === 'done'))
+  // Carry-over prompt only on the current week, so browsing old weeks doesn't nag.
+  const carry = week === thisWeek ? tasks.filter((t) => t.planned_week! < week) : []
+  const selected = carry.filter((t) => !skipped.has(t.id))
+
+  function addLines() {
+    const rows = text
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((title) => ({ title, level: 'week', planned_week: week, goal_id: goalId || null }))
+    if (rows.length === 0) return
+    setText('')
+    void run(() => supabase.from('tasks').insert(rows))
+  }
+
+  // Day task for today; for a future week on its Monday (never in the past).
+  const dayFor = today < week ? week : today
+  const toToday = (t: Task) =>
+    void run(() =>
+      supabase.from('tasks').insert({
+        title: t.title,
+        level: 'day',
+        planned_date: dayFor,
+        parent_task_id: t.id,
+        goal_id: t.goal_id,
+      }),
+    )
+
+  const groups = [
+    ...goals.map((g) => ({ key: g.id, title: g.title, tasks: current.filter((t) => t.goal_id === g.id) })),
+    {
+      key: 'none',
+      title: 'Ohne Monatsziel',
+      tasks: current.filter((t) => !t.goal_id || !goals.some((g) => g.id === t.goal_id)),
+    },
+  ].filter((g) => g.tasks.length > 0)
+
+  const btn = 'text-sm text-blue-600 dark:text-blue-400 disabled:opacity-50'
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between">
+        <button aria-label="Vorherige Woche" onClick={() => setWeek(addDays(week, -7))} className="px-3 text-xl">
+          ‹
+        </button>
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">KW {isoWeek(week)}</h1>
+          <p className="text-sm text-gray-500">
+            {shortDate(week)}–{shortDate(addDays(week, 6))}
+            {week !== thisWeek && (
+              <button onClick={() => setWeek(thisWeek)} className="ml-2 text-blue-600 dark:text-blue-400">
+                zur aktuellen Woche
+              </button>
+            )}
+          </p>
+        </div>
+        <button aria-label="Nächste Woche" onClick={() => setWeek(addDays(week, 7))} className="px-3 text-xl">
+          ›
+        </button>
+      </div>
+      <ErrorBox error={error} />
+
+      {carry.length > 0 && (
+        <section className="rounded-md border border-amber-300 p-3 dark:border-amber-800">
+          <h2 className="mb-2 font-semibold">Unerledigte Aufgaben in diese Woche verschieben?</h2>
+          <ul className="flex flex-col gap-1">
+            {carry.map((t) => (
+              <li key={t.id} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={`c-${t.id}`}
+                  checked={!skipped.has(t.id)}
+                  onChange={() => {
+                    const next = new Set(skipped)
+                    if (next.has(t.id)) next.delete(t.id)
+                    else next.add(t.id)
+                    setSkipped(next)
+                  }}
+                  className="size-4"
+                />
+                <label htmlFor={`c-${t.id}`} className="flex-1">
+                  {t.title} <span className="text-xs text-gray-500">(KW {isoWeek(t.planned_week!)})</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <button
+              disabled={busy || selected.length === 0}
+              onClick={() => void run(...selected.map((t) => moveOp(t, { planned_week: week })))}
+              className={btn}
+            >
+              Ausgewählte verschieben ({selected.length})
+            </button>
+            <button
+              disabled={busy || selected.length === 0}
+              onClick={() => void run(...selected.map(dropOp))}
+              className="text-sm text-gray-500 disabled:opacity-50"
+            >
+              Ausgewählte streichen
+            </button>
+          </div>
+        </section>
+      )}
+
+      {groups.length === 0 && <p className="text-gray-500">Noch keine Aufgaben für diese Woche.</p>}
+      {groups.map((g) => (
+        <section key={g.key}>
+          <h2 className="mb-1 font-semibold">{g.title}</h2>
+          <TaskList
+            tasks={g.tasks}
+            busy={busy}
+            onToggle={(t) => void run(toggleOp(t))}
+            onRemove={(t) => confirmRemove(t) && void run(removeOp(t))}
+            extra={(t) =>
+              t.status === 'open' && (
+                <button disabled={busy} onClick={() => toToday(t)} className={btn} title="Als Tagesaufgabe einplanen">
+                  → {dayFor === today ? 'heute' : shortDate(dayFor)}
+                </button>
+              )
+            }
+          />
+        </section>
+      ))}
+
+      <form
+        className="flex flex-col gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          addLines()
+        }}
+      >
+        <label htmlFor="week-quick" className="font-semibold">
+          Neue Wochenaufgaben (eine pro Zeile)
+        </label>
+        <textarea
+          id="week-quick"
+          rows={3}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <label className="flex items-center gap-2 text-sm">
+            Ziel
+            <select
+              value={goalId}
+              onChange={(e) => setGoalId(e.target.value)}
+              className="max-w-48 rounded-md border border-gray-300 bg-transparent px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950"
+            >
+              <option value="">– ohne –</option>
+              {goals.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="submit"
+            disabled={busy || !text.trim()}
+            className="rounded-md bg-blue-600 px-4 py-1.5 font-medium text-white disabled:opacity-50"
+          >
+            Hinzufügen
+          </button>
+        </div>
+      </form>
+    </div>
+  )
 }
