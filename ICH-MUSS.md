@@ -65,3 +65,13 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 1. Oben rechts: **◐** wechselt das Design System → Hell → Dunkel.
 2. Unten in der Navigation stehen jetzt Icons über den Wörtern.
 3. **⚙** → **Backup herunterladen (JSON)**: Die Datei enthält alle Ziele und Aufgaben. Leg sie z. B. in deine Cloud.
+
+## 10. Migration 001 ausführen *(Supabase, WICHTIG – blockiert das Hochladen)*
+
+Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Features sammeln sich lokal und gehen danach alle auf einmal online.
+
+1. Öffne die Datei `supabase/migrations/001_extras.sql` im Projektordner, alles markieren (Strg+A), kopieren (Strg+C).
+2. Supabase-Dashboard → **SQL Editor** → **New query** → einfügen → **Run**.
+3. Erwartet: **„Success. No rows returned“**. Eine Warnung zu „destructive operation“ kommt von den `drop … if exists`-Zeilen → **Run this query**.
+4. Unter **Table Editor** gibt es jetzt zusätzlich `tags`, `recurring_tasks` und `week_reviews`.
+5. Schreib mir „Migration 001 ausgeführt“. Dann prüfe ich RLS der neuen Tabellen und pushe alles Wartende.
