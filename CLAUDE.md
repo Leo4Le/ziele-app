@@ -34,9 +34,8 @@ Sprache der Oberfläche: **Deutsch**. Zeitzone: **Europe/Berlin**. Wochen beginn
 
 ### Offline-Verhalten
 - Die App startet auch ohne Netz (PWA-Cache).
-- Daten werden lokal zwischengespeichert (z. B. IndexedDB über `idb-keyval` oder TanStack Query mit Persistenz). Änderungen ohne Netz werden in einer Warteschlange gesammelt und beim nächsten Online-Gehen an Supabase geschickt.
-- Konfliktregel: Der zuletzt geänderte Stand gewinnt (`updated_at`).
-- Offline-Unterstützung ist **Phase 5**, nicht Teil des ersten Prototyps.
+- Umgesetzt in `src/lib/offline.ts` (ohne Zusatzbibliothek): Lesezugriffe laufen über `cachedRows()` und werden in `localStorage` gespiegelt. **Alle Schreibzugriffe laufen über `write()`** (bzw. die Ops in `src/lib/tasks.ts`), nie direkt über `supabase.from(...).insert/update/delete`. Ohne Netz landen sie in einer Warteschlange, die beim Online-Gehen der Reihe nach abgespielt wird. Neue Zeilen bekommen ihre `id` im Browser (`crypto.randomUUID()`).
+- Konfliktregel: Die zuletzt beim Server ankommende Änderung gewinnt (`updated_at` setzt der Trigger).
 
 ---
 
