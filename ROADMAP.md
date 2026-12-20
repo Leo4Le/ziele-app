@@ -13,7 +13,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 3: Heute – Zuordnung zu Monatsziel/Wochenaufgabe
 - [x] Phase 4: `stats.ts` mit Tests
 - [x] Phase 4: Statistik-Seite mit allen Diagrammen
-- [ ] Phase 5: PWA (Manifest, Icons, Service Worker)
+- [x] Phase 5: PWA (Manifest, Icons, Service Worker)
 - [ ] Phase 5: Offline-Cache und Warteschlange
 - [ ] Phase 6: Monats-Recap
 - [ ] Phase 6: Jahresrückblick inkl. Wortzählung
@@ -67,3 +67,5 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Verschoben-Quote = verschobene / alle Aufgaben im Zeitraum.
 - 2026-12-21: Statistik lädt alle Zeilen seitenweise (`fetchAll`, je 1000), weil Supabase pro Abfrage max. 1000 Zeilen liefert.
 - 2026-12-21: Heatmap zeigt den gewählten Zeitraum. Diagramme einfarbig (eine Datenreihe je Diagramm), Heatmap als einfarbige Hell-→-Dunkel-Skala mit eigenen Dark-Mode-Stufen.
+- 2026-12-21: PWA mit `registerType: 'autoUpdate'`: ein neues Deployment ersetzt die zwischengespeicherte App beim nächsten Start ohne Rückfrage. Icons aus `public/icon.svg` per `@vite-pwa/assets-generator` erzeugt.
+- 2026-12-21: `npm audit` meldet mittelschwere Funde in `glob`/`minimatch` (über workbox-build, nur beim Build). Kein Laufzeitrisiko, daher hingenommen.

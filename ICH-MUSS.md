@@ -39,3 +39,11 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 
 1. Hak ein paar Aufgaben ab, öffne **Statistik** und wechsle zwischen den Zeiträumen.
 2. Prüfe grob: Quote, Wochentag-Balken und Uhrzeit-Balken passen zu dem, was du abgehakt hast.
+
+## 6. App installieren *(Handy, nach dem nächsten Deployment)*
+
+1. Öffne https://leo4le.github.io/ziele-app/ im Handy-Browser und lade einmal neu.
+2. **Android/Chrome:** Menü ⋮ → **App installieren** (oder **Zum Startbildschirm hinzufügen**).
+   **iPhone/Safari:** Teilen-Symbol → **Zum Home-Bildschirm**.
+3. Öffne die App vom Startbildschirm: Sie startet ohne Browser-Leiste mit blauem Ziel-Icon.
+4. Melde dich in der installierten App einmal an (auf dem iPhone hat sie einen eigenen Speicher).
