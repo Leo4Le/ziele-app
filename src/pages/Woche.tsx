@@ -8,7 +8,7 @@ import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '..
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
-import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Woche() {
@@ -170,7 +170,7 @@ export default function Woche() {
             tasks={g.tasks}
             busy={busy}
             onToggle={(t) => void run(toggleOp(t))}
-            onRemove={(t) => confirmRemove(t) && void run(removeOp(t))}
+            onRemove={(t) => void run(removeOp(t))}
             extra={(t) =>
               t.status === 'open' && (
                 <button disabled={busy} onClick={() => toToday(t)} className={btn} title="Als Tagesaufgabe einplanen">

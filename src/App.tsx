@@ -4,6 +4,7 @@ import { Link, Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
 import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
+import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
@@ -39,6 +40,7 @@ export default function App() {
           {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
           <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
             <SyncBanner />
+            <UndoToast />
             <div className="flex items-center justify-end gap-2">
               <ThemeToggle />
               <Link to="/einstellungen" aria-label="Einstellungen" title="Einstellungen" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">

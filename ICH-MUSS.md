@@ -91,3 +91,8 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 
 1. In **Heute** bei bis zu drei Aufgaben auf **☆** tippen: Sie werden zu **★** und rutschen nach oben.
 2. Bei einer vierten ist der Stern ausgegraut („Schon 3 Top-Aufgaben“).
+
+## 14. Rückgängig testen *(nach dem nächsten Deployment)*
+
+1. In **Heute** eine Aufgabe mit **×** löschen: Unten erscheint „„…“ gelöscht – Rückgängig“.
+2. Innerhalb von 6 Sekunden **Rückgängig** tippen: Die Aufgabe ist wieder da (auch abgehakt/Stern bleiben erhalten).

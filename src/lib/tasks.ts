@@ -2,6 +2,7 @@
 import type { Op } from '../hooks/useRunner'
 import type { Task } from '../types'
 import { write } from './offline'
+import { offerUndo } from './undo'
 
 type NewTask = Partial<Task> & Pick<Task, 'title' | 'level'>
 
@@ -21,10 +22,14 @@ export const toggleOp = (t: Task): Op => {
   return updateTaskOp(t.id, { status: done ? 'done' : 'open', completed_at: done ? new Date().toISOString() : null })
 }
 
+/** Deletes at once and offers undo, which re-inserts the row unchanged (same id, all fields). */
 export const removeOp =
   (t: Task): Op =>
-  () =>
-    write({ table: 'tasks', kind: 'delete', id: t.id })
+  async () => {
+    const res = await write({ table: 'tasks', kind: 'delete', id: t.id })
+    if (!res.error) offerUndo(`„${t.title}“ gelöscht`, () => write({ table: 'tasks', kind: 'insert', rows: [{ ...t }] }))
+    return res
+  }
 
 export const dropOp = (t: Task): Op => updateTaskOp(t.id, { status: 'dropped' })
 
@@ -33,14 +38,14 @@ export const moveOp =
   (t: Task, target: { planned_date: string } | { planned_week: string }): Op =>
   async () => {
     const id = crypto.randomUUID()
-    const { title, level, goal_id, parent_task_id, priority, deadline } = t
+    // recurring_id stays with the original: the copy is not that rule's instance for the new date
+    const { title, level, goal_id, parent_task_id, priority, deadline, tag_ids, notes, checklist, estimate_minutes } = t
     const inserted = await write({
       table: 'tasks',
       kind: 'insert',
-      rows: [{ id, title, level, goal_id, parent_task_id, priority, deadline, ...target }],
+      rows: [{ id, title, level, goal_id, parent_task_id, priority, deadline, tag_ids, notes, checklist, estimate_minutes, ...target }],
     })
     if (inserted.error) return inserted
     return write({ table: 'tasks', kind: 'update', id: t.id, values: { status: 'moved', moved_to_id: id } })
   }
 
-export const confirmRemove = (t: Task) => window.confirm(`„${t.title}“ löschen?`)

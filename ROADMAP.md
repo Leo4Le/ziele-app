@@ -27,7 +27,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Kategorien/Tags mit Farben
 - [x] Wiederkehrende Aufgaben
 - [x] Top 3 des Tages
-- [ ] Rückgängig beim Löschen
+- [x] Rückgängig beim Löschen
 - [ ] Deadline-Countdown
 - [ ] Wochen-Review am Sonntag
 - [ ] Prognose für Monatsziele
@@ -85,3 +85,5 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Sicherheitsbefund zu 001: Aufgaben verweisen über einen zusammengesetzten Fremdschlüssel `(recurring_id, user_id)` nur auf Wiederholungen desselben Kontos; eindeutige Indizes enthalten `user_id` und werden per drop/create angelegt. (goal_id/parent_task_id aus schema.sql verweisen weiter einfach auf die id – fremde Zeilen sind per RLS unsichtbar, Registrierung ist aus.)
 - 2026-12-21: Tags werden unter ⚙ Einstellungen verwaltet und über den neuen Detail-Dialog einer Aufgabe („…“) zugeordnet. Der Dialog sammelt alle Änderungen und speichert mit einem Update. Neue Tags bekommen reihum eine Farbe aus einer festen Palette; ändern per Farbwähler.
 - 2026-12-21: Wiederkehrende Aufgaben: Vorlagen unter ⚙ Einstellungen (täglich mit optionalen Wochentagen oder wöchentlich, pausierbar). Exemplare entstehen nur für heute/diese Woche beim Öffnen von Heute/Woche (einmal pro Tag und Sitzung), verpasste Tage werden nicht nachgeholt. Ziel/Kategorie an der Vorlage: Felder vorhanden, aber noch ohne Bedienelement.
+- 2026-12-21: Aufgaben werden ohne Rückfrage gelöscht, 6 s lang gibt es „Rückgängig“ (legt die Zeile unverändert mit derselben id wieder an). Monatsziele behalten die Rückfrage, weil der Server beim Löschen die Verknüpfung der Aufgaben leert und Rückgängig sie nicht wiederherstellen könnte.
+- 2026-12-21: Verschieben kopiert jetzt auch Kategorien, Notizen, Checkliste und Zeitschätzung; `recurring_id` bleibt beim Original.

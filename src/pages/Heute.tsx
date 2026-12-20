@@ -8,7 +8,7 @@ import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/date
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
-import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
+import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Heute() {
@@ -102,7 +102,7 @@ export default function Heute() {
   }
 
   const toggle = (t: Task) => void run(toggleOp(t))
-  const remove = (t: Task) => confirmRemove(t) && void run(removeOp(t))
+  const remove = (t: Task) => void run(removeOp(t))
 
   return (
     <div className="flex flex-col gap-6">
