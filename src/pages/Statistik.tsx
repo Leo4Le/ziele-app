@@ -16,6 +16,7 @@ import {
   weeklyRates,
   type PeriodKind,
 } from '../lib/stats'
+import { cachedRows } from '../lib/offline'
 import { fetchAll, supabase } from '../lib/supabase'
 import type { Goal, Task } from '../types'
 
@@ -38,19 +39,33 @@ const tooltip = {
 
 const fetchStats = (from: string, to: string) =>
   Promise.all([
-    fetchAll<Task>((a, b) =>
-      supabase
-        .from('tasks')
-        .select('*')
-        .or(
-          `and(planned_date.gte.${from},planned_date.lte.${to}),and(planned_week.gte.${monday(from)},planned_week.lte.${to})`,
-        )
-        .order('id')
-        .range(a, b),
+    cachedRows<Task>(
+      `stats:${from}:${to}`,
+      'tasks',
+      fetchAll<Task>((a, b) =>
+        supabase
+          .from('tasks')
+          .select('*')
+          .or(
+            `and(planned_date.gte.${from},planned_date.lte.${to}),and(planned_week.gte.${monday(from)},planned_week.lte.${to})`,
+          )
+          .order('id')
+          .range(a, b),
+      ),
     ),
-    supabase.from('goals').select('*').gte('month', monthStart(from)).lte('month', to).order('month'),
+    cachedRows<Goal>(
+      `stats:goals:${from}:${to}`,
+      'goals',
+      supabase.from('goals').select('*').gte('month', monthStart(from)).lte('month', to).order('month'),
+      (r) => r.month >= monthStart(from) && r.month <= to,
+    ),
     // all-time completions, for streaks
-    fetchAll<Task>((a, b) => supabase.from('tasks').select('*').eq('status', 'done').order('id').range(a, b)),
+    cachedRows<Task>(
+      'stats:done',
+      'tasks',
+      fetchAll<Task>((a, b) => supabase.from('tasks').select('*').eq('status', 'done').order('id').range(a, b)),
+      (r) => r.status === 'done',
+    ),
   ])
 
 export default function Statistik() {
@@ -66,9 +81,9 @@ export default function Statistik() {
     const [t, g, d] = await fetchStats(range.from, range.to)
     const failed = [t, g, d].find((r) => r.error)
     if (failed) return failed
-    setTasks(t.data!)
-    setGoals(g.data as Goal[])
-    setDoneAll(d.data!)
+    setTasks(t.data)
+    setGoals(g.data)
+    setDoneAll(d.data)
     return { error: null }
   }, [kind, today])
   const { error, reload } = useRunner(load)

@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
+import { cachedRows } from '../lib/offline'
 import { supabase } from '../lib/supabase'
-import { confirmRemove, dropOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Heute() {
@@ -22,29 +23,44 @@ export default function Heute() {
 
   const load = useCallback(async () => {
     const [t, g, w] = await Promise.all([
-      supabase
-        .from('tasks')
-        .select('*')
-        .eq('level', 'day')
-        .lte('planned_date', tomorrow)
-        // today + tomorrow in any state, plus every still-open task from earlier days
-        .or(`planned_date.gte.${today},status.eq.open`)
-        .order('planned_date')
-        .order('created_at'),
-      supabase.from('goals').select('*').eq('month', monthStart(today)).eq('status', 'open').order('created_at'),
-      supabase
-        .from('tasks')
-        .select('*')
-        .eq('level', 'week')
-        .eq('planned_week', monday(today))
-        .eq('status', 'open')
-        .order('created_at'),
+      cachedRows<Task>(
+        'heute:day',
+        'tasks',
+        supabase
+          .from('tasks')
+          .select('*')
+          .eq('level', 'day')
+          .lte('planned_date', tomorrow)
+          // today + tomorrow in any state, plus every still-open task from earlier days
+          .or(`planned_date.gte.${today},status.eq.open`)
+          .order('planned_date')
+          .order('created_at'),
+        (r) => r.level === 'day' && r.planned_date! <= tomorrow && (r.planned_date! >= today || r.status === 'open'),
+      ),
+      cachedRows<Goal>(
+        'heute:goals',
+        'goals',
+        supabase.from('goals').select('*').eq('month', monthStart(today)).eq('status', 'open').order('created_at'),
+        (r) => r.month === monthStart(today) && r.status === 'open',
+      ),
+      cachedRows<Task>(
+        'heute:week',
+        'tasks',
+        supabase
+          .from('tasks')
+          .select('*')
+          .eq('level', 'week')
+          .eq('planned_week', monday(today))
+          .eq('status', 'open')
+          .order('created_at'),
+        (r) => r.level === 'week' && r.planned_week === monday(today) && r.status === 'open',
+      ),
     ])
     const failed = [t, g, w].find((r) => r.error)
     if (failed) return failed
-    setTasks(t.data as Task[])
-    setGoals(g.data as Goal[])
-    setWeekTasks(w.data as Task[])
+    setTasks(t.data)
+    setGoals(g.data)
+    setWeekTasks(w.data)
     return { error: null }
   }, [today, tomorrow])
   const { busy, error, run, reload } = useRunner(load)
@@ -68,10 +84,10 @@ export default function Heute() {
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-      .map((title) => ({ title, level: 'day', planned_date, goal_id, parent_task_id: parent?.id ?? null }))
+      .map((title) => ({ title, level: 'day' as const, planned_date, goal_id, parent_task_id: parent?.id ?? null }))
     if (rows.length === 0) return
     setText('')
-    void run(() => supabase.from('tasks').insert(rows))
+    void run(insertTasksOp(rows))
   }
 
   const toggle = (t: Task) => void run(toggleOp(t))

@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
+import SyncBanner from './components/SyncBanner'
+import { clearOfflineData, pending } from './lib/offline'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -30,9 +32,15 @@ export default function App() {
           <Nav />
           {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
           <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
+            <SyncBanner />
             <div className="flex justify-end">
               <button
-                onClick={() => void supabase.auth.signOut()}
+                onClick={() => {
+                  const waiting = pending().length
+                  if (waiting && !window.confirm(`${waiting} Offline-Änderung(en) sind noch nicht gespeichert und gehen beim Abmelden verloren. Trotzdem abmelden?`)) return
+                  clearOfflineData()
+                  void supabase.auth.signOut()
+                }}
                 className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
               >
                 Abmelden

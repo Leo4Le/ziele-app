@@ -3,6 +3,7 @@ import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
 import { goalProgress } from '../lib/stats'
+import { cachedRows, write } from '../lib/offline'
 import { supabase } from '../lib/supabase'
 import type { Goal, GoalStatus, Task } from '../types'
 
@@ -13,15 +14,25 @@ export default function Monat() {
   const [title, setTitle] = useState('')
 
   const load = useCallback(async () => {
-    const g = await supabase.from('goals').select('*').eq('month', month).order('created_at')
+    const g = await cachedRows<Goal>(
+      `monat:${month}`,
+      'goals',
+      supabase.from('goals').select('*').eq('month', month).order('created_at'),
+      (r) => r.month === month,
+    )
     if (g.error) return g
-    const ids = (g.data as Goal[]).map((x) => x.id)
-    const t = ids.length
-      ? await supabase.from('tasks').select('*').eq('level', 'week').in('goal_id', ids).order('planned_week')
-      : { data: [], error: null }
+    const ids = g.data.map((x) => x.id)
+    const t = await cachedRows<Task>(
+      `monat:tasks:${month}`,
+      'tasks',
+      ids.length
+        ? supabase.from('tasks').select('*').eq('level', 'week').in('goal_id', ids).order('planned_week')
+        : Promise.resolve({ data: [], error: null }),
+      (r) => r.level === 'week' && ids.includes(r.goal_id ?? ''),
+    )
     if (!t.error) {
-      setGoals(g.data as Goal[])
-      setTasks(t.data as Task[])
+      setGoals(g.data)
+      setTasks(t.data)
     }
     return t
   }, [month])
@@ -34,27 +45,25 @@ export default function Monat() {
 
   function add() {
     if (!title.trim()) return
-    const row = { title: title.trim(), month }
+    const row = { id: crypto.randomUUID(), title: title.trim(), month }
     setTitle('')
-    void run(() => supabase.from('goals').insert(row))
+    void run(() => write({ table: 'goals', kind: 'insert', rows: [row] }))
   }
 
+  const update = (g: Goal, values: Partial<Goal>) =>
+    void run(() => write({ table: 'goals', kind: 'update', id: g.id, values }))
+
   const setStatus = (g: Goal, status: GoalStatus) =>
-    void run(() =>
-      supabase
-        .from('goals')
-        .update({ status, completed_at: status === 'done' ? new Date().toISOString() : null })
-        .eq('id', g.id),
-    )
+    update(g, { status, completed_at: status === 'done' ? new Date().toISOString() : null })
 
   function rename(g: Goal) {
     const next = window.prompt('Ziel umbenennen', g.title)?.trim()
-    if (next && next !== g.title) void run(() => supabase.from('goals').update({ title: next }).eq('id', g.id))
+    if (next && next !== g.title) update(g, { title: next })
   }
 
   function remove(g: Goal) {
     if (window.confirm(`Ziel „${g.title}“ löschen? Verknüpfte Aufgaben bleiben erhalten.`))
-      void run(() => supabase.from('goals').delete().eq('id', g.id))
+      void run(() => write({ table: 'goals', kind: 'delete', id: g.id }))
   }
 
   const btn = 'text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-50'

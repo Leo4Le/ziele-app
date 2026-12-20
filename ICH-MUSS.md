@@ -47,3 +47,10 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
    **iPhone/Safari:** Teilen-Symbol → **Zum Home-Bildschirm**.
 3. Öffne die App vom Startbildschirm: Sie startet ohne Browser-Leiste mit blauem Ziel-Icon.
 4. Melde dich in der installierten App einmal an (auf dem iPhone hat sie einen eigenen Speicher).
+
+## 7. Offline testen *(Handy, nach dem nächsten Deployment, am besten in der installierten App)*
+
+1. App öffnen, einmal **Heute**, **Woche** und **Monat** antippen (damit sie zwischengespeichert sind).
+2. Flugmodus an. App schließen und neu öffnen: Sie startet, oben steht **Offline**, deine Aufgaben sind da.
+3. Offline eine Aufgabe anlegen und eine abhaken. Oben steht „2 Änderungen warten“.
+4. Flugmodus aus. Nach ein paar Sekunden verschwindet der Hinweis. Am PC nach dem Neuladen prüfen: beide Änderungen sind da.

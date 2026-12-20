@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
+import { cachedRows } from '../lib/offline'
 import { supabase } from '../lib/supabase'
-import { confirmRemove, dropOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import { confirmRemove, dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Woche() {
@@ -18,25 +19,31 @@ export default function Woche() {
   const [skipped, setSkipped] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
+    const months = [monthStart(week), monthStart(addDays(week, 6))]
     const [t, g] = await Promise.all([
-      supabase
-        .from('tasks')
-        .select('*')
-        .eq('level', 'week')
-        .lte('planned_week', week)
-        // this week in any state, plus still-open tasks from earlier weeks
-        .or(`planned_week.eq.${week},status.eq.open`)
-        .order('created_at'),
-      supabase
-        .from('goals')
-        .select('*')
-        .in('month', [monthStart(week), monthStart(addDays(week, 6))])
-        .neq('status', 'dropped')
-        .order('created_at'),
+      cachedRows<Task>(
+        `woche:${week}`,
+        'tasks',
+        supabase
+          .from('tasks')
+          .select('*')
+          .eq('level', 'week')
+          .lte('planned_week', week)
+          // this week in any state, plus still-open tasks from earlier weeks
+          .or(`planned_week.eq.${week},status.eq.open`)
+          .order('created_at'),
+        (r) => r.level === 'week' && r.planned_week! <= week && (r.planned_week === week || r.status === 'open'),
+      ),
+      cachedRows<Goal>(
+        `woche:goals:${week}`,
+        'goals',
+        supabase.from('goals').select('*').in('month', months).neq('status', 'dropped').order('created_at'),
+        (r) => months.includes(r.month) && r.status !== 'dropped',
+      ),
     ])
     if (!t.error && !g.error) {
-      setTasks(t.data as Task[])
-      setGoals(g.data as Goal[])
+      setTasks(t.data)
+      setGoals(g.data)
     }
     return t.error ? t : g
   }, [week])
@@ -57,23 +64,17 @@ export default function Woche() {
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean)
-      .map((title) => ({ title, level: 'week', planned_week: week, goal_id: goalId || null }))
+      .map((title) => ({ title, level: 'week' as const, planned_week: week, goal_id: goalId || null }))
     if (rows.length === 0) return
     setText('')
-    void run(() => supabase.from('tasks').insert(rows))
+    void run(insertTasksOp(rows))
   }
 
   // Day task for today; for a future week on its Monday (never in the past).
   const dayFor = today < week ? week : today
   const toToday = (t: Task) =>
-    void run(() =>
-      supabase.from('tasks').insert({
-        title: t.title,
-        level: 'day',
-        planned_date: dayFor,
-        parent_task_id: t.id,
-        goal_id: t.goal_id,
-      }),
+    void run(
+      insertTasksOp([{ title: t.title, level: 'day', planned_date: dayFor, parent_task_id: t.id, goal_id: t.goal_id }]),
     )
 
   const groups = [

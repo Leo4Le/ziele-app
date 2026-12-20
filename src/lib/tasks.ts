@@ -1,40 +1,46 @@
-// Shared task writes, as ops for useRunner.
+// Shared task writes, as ops for useRunner. All go through the offline queue.
 import type { Op } from '../hooks/useRunner'
 import type { Task } from '../types'
-import { supabase } from './supabase'
+import { write } from './offline'
+
+type NewTask = Partial<Task> & Pick<Task, 'title' | 'level'>
+
+/** Insert tasks with client-side ids, so later queued writes can reference them offline. */
+export const insertTasksOp =
+  (rows: NewTask[]): Op =>
+  () =>
+    write({ table: 'tasks', kind: 'insert', rows: rows.map((r) => ({ id: crypto.randomUUID(), ...r })) })
+
+export const updateTaskOp =
+  (id: string, values: Partial<Task>): Op =>
+  () =>
+    write({ table: 'tasks', kind: 'update', id, values })
 
 export const toggleOp = (t: Task): Op => {
   const done = t.status !== 'done'
-  return () =>
-    supabase
-      .from('tasks')
-      .update({ status: done ? 'done' : 'open', completed_at: done ? new Date().toISOString() : null })
-      .eq('id', t.id)
+  return updateTaskOp(t.id, { status: done ? 'done' : 'open', completed_at: done ? new Date().toISOString() : null })
 }
 
-export const removeOp = (t: Task): Op => () => supabase.from('tasks').delete().eq('id', t.id)
+export const removeOp =
+  (t: Task): Op =>
+  () =>
+    write({ table: 'tasks', kind: 'delete', id: t.id })
 
-export const dropOp = (t: Task): Op => () => supabase.from('tasks').update({ status: 'dropped' }).eq('id', t.id)
+export const dropOp = (t: Task): Op => updateTaskOp(t.id, { status: 'dropped' })
 
 /** Moving = a new task at the target + the old one marked 'moved', so the original plan stays in the stats. */
 export const moveOp =
   (t: Task, target: { planned_date: string } | { planned_week: string }): Op =>
   async () => {
-    const { data, error } = await supabase
-      .from('tasks')
-      .insert({
-        title: t.title,
-        level: t.level,
-        goal_id: t.goal_id,
-        parent_task_id: t.parent_task_id,
-        priority: t.priority,
-        deadline: t.deadline,
-        ...target,
-      })
-      .select('id')
-      .single()
-    if (error) return { error }
-    return supabase.from('tasks').update({ status: 'moved', moved_to_id: data.id }).eq('id', t.id)
+    const id = crypto.randomUUID()
+    const { title, level, goal_id, parent_task_id, priority, deadline } = t
+    const inserted = await write({
+      table: 'tasks',
+      kind: 'insert',
+      rows: [{ id, title, level, goal_id, parent_task_id, priority, deadline, ...target }],
+    })
+    if (inserted.error) return inserted
+    return write({ table: 'tasks', kind: 'update', id: t.id, values: { status: 'moved', moved_to_id: id } })
   }
 
 export const confirmRemove = (t: Task) => window.confirm(`„${t.title}“ löschen?`)

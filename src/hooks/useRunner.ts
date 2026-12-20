@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { SYNCED } from '../lib/offline'
 
 type Result = { error: { message: string } | null }
 export type Op = () => PromiseLike<Result>
@@ -15,6 +16,13 @@ export function useRunner(load: Op) {
     const { error } = await load()
     if (error) setError(error.message)
   }, [load])
+
+  // Offline queue replayed or changed: show the fresh state.
+  useEffect(() => {
+    const onSync = () => void reload()
+    window.addEventListener(SYNCED, onSync)
+    return () => window.removeEventListener(SYNCED, onSync)
+  }, [reload])
 
   async function run(...ops: Op[]) {
     setBusy(true)

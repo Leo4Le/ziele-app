@@ -14,7 +14,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 4: `stats.ts` mit Tests
 - [x] Phase 4: Statistik-Seite mit allen Diagrammen
 - [x] Phase 5: PWA (Manifest, Icons, Service Worker)
-- [ ] Phase 5: Offline-Cache und Warteschlange
+- [x] Phase 5: Offline-Cache und Warteschlange
 - [ ] Phase 6: Monats-Recap
 - [ ] Phase 6: Jahresrückblick inkl. Wortzählung
 - [ ] Phase 7: Dark-Mode-Umschalter
@@ -69,3 +69,6 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Heatmap zeigt den gewählten Zeitraum. Diagramme einfarbig (eine Datenreihe je Diagramm), Heatmap als einfarbige Hell-→-Dunkel-Skala mit eigenen Dark-Mode-Stufen.
 - 2026-12-21: PWA mit `registerType: 'autoUpdate'`: ein neues Deployment ersetzt die zwischengespeicherte App beim nächsten Start ohne Rückfrage. Icons aus `public/icon.svg` per `@vite-pwa/assets-generator` erzeugt.
 - 2026-12-21: `npm audit` meldet mittelschwere Funde in `glob`/`minimatch` (über workbox-build, nur beim Build). Kein Laufzeitrisiko, daher hingenommen.
+- 2026-12-21: Offline ohne neue Abhängigkeit (`src/lib/offline.ts`): Lesezugriffe werden in `localStorage` (`cache:*`) gespiegelt, alle Schreibzugriffe laufen über `write()` und landen ohne Netz in einer Warteschlange, die beim Wieder-online-Gehen (und beim Zurückkehren in die App) der Reihe nach abgearbeitet wird. Neue Zeilen bekommen ihre `id` im Browser (`crypto.randomUUID()`), damit Verschieben auch offline funktioniert.
+- 2026-12-21: Konfliktregel vereinfacht: die zuletzt beim Server ankommende Änderung gewinnt (`updated_at` setzt der Trigger beim Abspielen). Für einen Nutzer auf zwei Geräten ausreichend.
+- 2026-12-21: Vom Server abgelehnte Offline-Änderungen blockieren die Warteschlange nicht, sondern werden verworfen und rot angezeigt. Beim Abmelden werden Cache und Warteschlange gelöscht (mit Rückfrage, falls noch etwas wartet).
