@@ -17,7 +17,7 @@ Sprache der Oberfläche: **Deutsch**. Zeitzone: **Europe/Berlin**. Wochen beginn
 | Frontend | React + TypeScript + Vite |
 | PWA | `vite-plugin-pwa` (installierbar auf Handy und PC, App-Icon, Offline-Start) |
 | Daten und Sync | Supabase (Postgres + Auth), kostenloser Tarif |
-| Login | Supabase Auth mit E-Mail (Magic Link) – nur der Besitzer nutzt die App |
+| Login | Supabase Auth mit E-Mail + Passwort (Konto einmalig im Supabase-Dashboard angelegt, Registrierung aus). Magic Link (PKCE) nur als Ausweg; Code aus der Mail geht nicht, weil Mail-Vorlagen ohne eigenes SMTP nicht editierbar sind – nur der Besitzer nutzt die App |
 | Routing | `HashRouter` (wegen GitHub Pages, sonst 404 beim Neuladen von Unterseiten) |
 | Diagramme | Recharts |
 | Datum | date-fns (mit `de`-Locale) |
@@ -177,7 +177,7 @@ supabase/
 ## Reihenfolge der Umsetzung
 
 1. **Grundgerüst:** Vite + React + TS + Tailwind, HashRouter, Navigation, Deployment auf GitHub Pages läuft (leere Seiten sind ok).
-2. **Supabase:** `schema.sql`, RLS, Login per Magic Link, Aufgaben anlegen/abhaken/löschen in der Ansicht **Heute** inkl. Schnell-Eingabe.
+2. **Supabase:** `schema.sql`, RLS, Login per E-Mail + Passwort, Aufgaben anlegen/abhaken/löschen in der Ansicht **Heute** inkl. Schnell-Eingabe.
 3. **Woche und Monat:** Monatsziele, Wochenaufgaben, Verknüpfungen, Verschieben.
 4. **Statistik-Seite** mit allen Diagrammen, `stats.ts` mit Tests.
 5. **PWA und Offline:** Manifest, Icons, Service Worker, lokaler Cache, Warteschlange für Offline-Änderungen.

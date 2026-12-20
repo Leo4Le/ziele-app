@@ -1,27 +1,56 @@
+import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
+import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
+import Login from './pages/Login'
 import Woche from './pages/Woche'
 import Monat from './pages/Monat'
 import Statistik from './pages/Statistik'
 import Rueckblick from './pages/Rueckblick'
 
 export default function App() {
+  // undefined = still checking the stored session
+  const [session, setSession] = useState<Session | null | undefined>(undefined)
+
+  useEffect(() => {
+    // Fires once with the stored session (INITIAL_SESSION), then on every login/logout.
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (session === undefined) return null
+
   return (
-    <div className="min-h-dvh bg-white text-gray-900 md:flex dark:bg-gray-950 dark:text-gray-100">
-      <Nav />
-      {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
-      <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
-        <Routes>
-          <Route path="/" element={<Navigate to="/heute" replace />} />
-          <Route path="/heute" element={<Heute />} />
-          <Route path="/woche" element={<Woche />} />
-          <Route path="/monat" element={<Monat />} />
-          <Route path="/statistik" element={<Statistik />} />
-          <Route path="/rueckblick" element={<Rueckblick />} />
-          <Route path="*" element={<Navigate to="/heute" replace />} />
-        </Routes>
-      </main>
+    <div className="min-h-dvh bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+      {session ? (
+        <div className="md:flex">
+          <Nav />
+          {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
+          <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
+            <div className="flex justify-end">
+              <button
+                onClick={() => void supabase.auth.signOut()}
+                className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
+              >
+                Abmelden
+              </button>
+            </div>
+            <Routes>
+              <Route path="/" element={<Navigate to="/heute" replace />} />
+              <Route path="/heute" element={<Heute />} />
+              <Route path="/woche" element={<Woche />} />
+              <Route path="/monat" element={<Monat />} />
+              <Route path="/statistik" element={<Statistik />} />
+              <Route path="/rueckblick" element={<Rueckblick />} />
+              <Route path="*" element={<Navigate to="/heute" replace />} />
+            </Routes>
+          </main>
+        </div>
+      ) : (
+        <Login />
+      )}
     </div>
   )
 }
