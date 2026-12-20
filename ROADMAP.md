@@ -1,0 +1,61 @@
+# Roadmap
+
+Reihenfolge der Umsetzung. Abgehakt = gebaut, Typprüfung/Linter/Tests grün, eigener Commit.
+Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `ICH-MUSS.md`.
+
+## Phasen aus der CLAUDE.md
+
+- [x] Phase 1: Grundgerüst, Navigation, Deployment
+- [x] Phase 2: Supabase, Login, Ansicht Heute
+- [x] Phase 3: Monat (Monatsziele mit Fortschritt)
+- [ ] Phase 3: Woche (Wochenaufgaben, KW-Wechsel, gruppiert nach Ziel)
+- [ ] Phase 3: Verschieben aus der Vorwoche, Tagesaufgabe aus Wochenaufgabe
+- [ ] Phase 3: Heute – Zuordnung zu Monatsziel/Wochenaufgabe
+- [ ] Phase 4: `stats.ts` mit Tests
+- [ ] Phase 4: Statistik-Seite mit allen Diagrammen
+- [ ] Phase 5: PWA (Manifest, Icons, Service Worker)
+- [ ] Phase 5: Offline-Cache und Warteschlange
+- [ ] Phase 6: Monats-Recap
+- [ ] Phase 6: Jahresrückblick inkl. Wortzählung
+- [ ] Phase 7: Dark-Mode-Umschalter
+- [ ] Phase 7: Animation beim Abhaken
+- [ ] Phase 7: Navigation mit Icons über den Wörtern
+- [ ] Phase 7: JSON-Export (Backup)
+
+## Extras
+
+- [ ] Kategorien/Tags mit Farben
+- [ ] Wiederkehrende Aufgaben
+- [ ] Top 3 des Tages
+- [ ] Rückgängig beim Löschen
+- [ ] Deadline-Countdown
+- [ ] Wochen-Review am Sonntag
+- [ ] Prognose für Monatsziele
+- [ ] Unteraufgaben
+- [ ] Notizen pro Aufgabe
+- [ ] Zeitschätzung
+- [ ] Suche
+- [ ] Tastenkürzel am PC
+- [ ] Wischgesten am Handy
+- [ ] Konfetti beim Abhaken
+- [ ] Erfolge/Abzeichen
+- [ ] Pomodoro-Timer
+- [ ] Kalenderansicht
+- [ ] Statistik: Aufschiebe-Index und Quote pro Kategorie
+- [ ] CSV/JSON-Export und -Import
+
+## Zum Schluss
+
+- [ ] Push-Benachrichtigungen: Einstellungsseite
+- [ ] Push-Benachrichtigungen: Web Push im Frontend (Service Worker, Abo speichern)
+- [ ] Push-Benachrichtigungen: Supabase Edge Function + Zeitplan (Morgen-Übersicht, Abend-Erinnerung, Deadline, Sonntags-Review, Monats-Recap, Streak-Warnung)
+
+## Entscheidungen
+
+Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
+
+- 2026-12-20: Login mit E-Mail + Passwort statt nur Magic Link (Mail-Vorlagen ohne eigenes SMTP nicht editierbar, PKCE-Link nur im selben Browser).
+- 2026-12-20: Pushen nur, solange keine Migration aus `supabase/migrations/` auf Ausführung wartet. Features ohne Migration werden sofort gepusht.
+- 2026-12-20: Kein date-fns: Datumslogik in `src/lib/dates.ts` mit `Intl` und UTC-Arithmetik auf 'YYYY-MM-DD'-Strings (getestet). Spart eine Abhängigkeit.
+- 2026-12-20: Fortschritt eines Monatsziels = erledigte / (verknüpfte Wochenaufgaben ohne `moved`). Manuell „erledigt“ = 100 %.
+- 2026-12-20: Ziel löschen löscht keine Aufgaben, deren `goal_id` wird leer (`on delete set null`).

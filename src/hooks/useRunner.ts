@@ -1,0 +1,34 @@
+import { useCallback, useState } from 'react'
+
+type Result = { error: { message: string } | null }
+export type Op = () => PromiseLike<Result>
+
+/**
+ * `load` fetches and stores data, returning Supabase's { error }.
+ * `run` executes writes in order, stops at the first error, then reloads.
+ */
+export function useRunner(load: Op) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const reload = useCallback(async () => {
+    const { error } = await load()
+    if (error) setError(error.message)
+  }, [load])
+
+  async function run(...ops: Op[]) {
+    setBusy(true)
+    setError('')
+    for (const op of ops) {
+      const { error } = await op()
+      if (error) {
+        setError(error.message)
+        break
+      }
+    }
+    await reload()
+    setBusy(false)
+  }
+
+  return { busy, error, run, reload }
+}

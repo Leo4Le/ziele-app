@@ -1,3 +1,171 @@
+import { useCallback, useEffect, useState } from 'react'
+import { ErrorBox } from '../components/TaskList'
+import { useRunner } from '../hooks/useRunner'
+import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
+import { goalProgress } from '../lib/stats'
+import { supabase } from '../lib/supabase'
+import type { Goal, GoalStatus, Task } from '../types'
+
 export default function Monat() {
-  return <h1 className="text-2xl font-bold">Monat</h1>
+  const [month, setMonth] = useState(() => monthStart(berlinToday()))
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [title, setTitle] = useState('')
+
+  const load = useCallback(async () => {
+    const g = await supabase.from('goals').select('*').eq('month', month).order('created_at')
+    if (g.error) return g
+    const ids = (g.data as Goal[]).map((x) => x.id)
+    const t = ids.length
+      ? await supabase.from('tasks').select('*').eq('level', 'week').in('goal_id', ids).order('planned_week')
+      : { data: [], error: null }
+    if (!t.error) {
+      setGoals(g.data as Goal[])
+      setTasks(t.data as Task[])
+    }
+    return t
+  }, [month])
+  const { busy, error, run, reload } = useRunner(load)
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
+    void reload()
+  }, [reload])
+
+  function add() {
+    if (!title.trim()) return
+    const row = { title: title.trim(), month }
+    setTitle('')
+    void run(() => supabase.from('goals').insert(row))
+  }
+
+  const setStatus = (g: Goal, status: GoalStatus) =>
+    void run(() =>
+      supabase
+        .from('goals')
+        .update({ status, completed_at: status === 'done' ? new Date().toISOString() : null })
+        .eq('id', g.id),
+    )
+
+  function rename(g: Goal) {
+    const next = window.prompt('Ziel umbenennen', g.title)?.trim()
+    if (next && next !== g.title) void run(() => supabase.from('goals').update({ title: next }).eq('id', g.id))
+  }
+
+  function remove(g: Goal) {
+    if (window.confirm(`Ziel „${g.title}“ löschen? Verknüpfte Aufgaben bleiben erhalten.`))
+      void run(() => supabase.from('goals').delete().eq('id', g.id))
+  }
+
+  const btn = 'text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100 disabled:opacity-50'
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex items-center justify-between">
+        <button aria-label="Vorheriger Monat" onClick={() => setMonth(addMonths(month, -1))} className="px-3 text-xl">
+          ‹
+        </button>
+        <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>
+        <button aria-label="Nächster Monat" onClick={() => setMonth(addMonths(month, 1))} className="px-3 text-xl">
+          ›
+        </button>
+      </div>
+      <ErrorBox error={error} />
+
+      {goals.length === 0 && <p className="text-gray-500">Noch keine Ziele für diesen Monat.</p>}
+      <ul className="flex flex-col gap-4">
+        {goals.map((g) => {
+          const p = goalProgress(g, tasks)
+          const linked = tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved')
+          return (
+            <li key={g.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
+              <div className="flex items-start justify-between gap-2">
+                <h2
+                  className={`font-semibold ${g.status === 'dropped' ? 'text-gray-400 line-through' : ''} ${g.status === 'done' ? 'text-green-700 dark:text-green-400' : ''}`}
+                >
+                  {g.title}
+                  {g.status === 'done' && ' ✓'}
+                </h2>
+                <span className="shrink-0 text-sm text-gray-500">
+                  {p.done}/{p.total} · {p.percent} %
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-valuenow={p.percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Fortschritt ${g.title}`}
+                className="my-2 h-2 rounded-full bg-gray-200 dark:bg-gray-800"
+              >
+                <div className="h-2 rounded-full bg-blue-600" style={{ width: `${p.percent}%` }} />
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {g.status === 'open' ? (
+                  <>
+                    <button disabled={busy} onClick={() => setStatus(g, 'done')} className={btn}>
+                      erledigt
+                    </button>
+                    <button disabled={busy} onClick={() => setStatus(g, 'dropped')} className={btn}>
+                      streichen
+                    </button>
+                  </>
+                ) : (
+                  <button disabled={busy} onClick={() => setStatus(g, 'open')} className={btn}>
+                    wieder öffnen
+                  </button>
+                )}
+                <button disabled={busy} onClick={() => rename(g)} className={btn}>
+                  umbenennen
+                </button>
+                <button disabled={busy} onClick={() => remove(g)} className={btn}>
+                  löschen
+                </button>
+              </div>
+              {linked.length > 0 && (
+                <details className="mt-2">
+                  <summary className="cursor-pointer text-sm">Wochenaufgaben ({linked.length})</summary>
+                  <ul className="mt-1 flex flex-col gap-1 text-sm">
+                    {linked.map((t) => (
+                      <li key={t.id} className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>
+                        KW {isoWeek(t.planned_week!)} · {t.title}
+                        {t.status === 'dropped' && ' (gestrichen)'}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
+      <form
+        className="flex gap-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          add()
+        }}
+      >
+        <label htmlFor="goal" className="sr-only">
+          Neues Monatsziel
+        </label>
+        <input
+          id="goal"
+          placeholder="Neues Monatsziel"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+        />
+        <button
+          type="submit"
+          disabled={busy || !title.trim()}
+          className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50"
+        >
+          Hinzufügen
+        </button>
+      </form>
+      {goals.length >= 5 && <p className="text-sm text-gray-500">Tipp: 3–5 Ziele pro Monat sind meist genug.</p>}
+    </div>
+  )
 }

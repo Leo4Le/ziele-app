@@ -1,5 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, berlinToday } from './dates'
+import { addDays, addMonths, berlinToday, isoWeek, monday, monthStart } from './dates'
+
+describe('week and month helpers', () => {
+  it('monday returns the Monday of the ISO week', () => {
+    expect(monday('2026-12-20')).toBe('2026-12-14') // Sunday
+    expect(monday('2026-12-14')).toBe('2026-12-14') // Monday
+    expect(monday('2027-01-01')).toBe('2026-12-28') // Friday across year
+  })
+
+  it('isoWeek follows ISO 8601', () => {
+    expect(isoWeek('2026-12-28')).toBe(53)
+    expect(isoWeek('2027-01-04')).toBe(1)
+  })
+
+  it('monthStart and addMonths', () => {
+    expect(monthStart('2026-12-20')).toBe('2026-12-01')
+    expect(addMonths('2026-12-01', 1)).toBe('2027-01-01')
+    expect(addMonths('2027-01-01', -1)).toBe('2026-12-01')
+  })
+})
 
 describe('berlinToday', () => {
   it('uses the Berlin date, not the UTC date, shortly after midnight', () => {

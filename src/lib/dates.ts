@@ -7,9 +7,44 @@ export function berlinToday(now = new Date()): string {
   return berlinFormat.format(now) // en-CA formats as YYYY-MM-DD
 }
 
+// Parse as UTC midnight so arithmetic never depends on the device's timezone.
+const utc = (date: string) => new Date(`${date}T00:00:00Z`)
+const iso = (d: Date) => d.toISOString().slice(0, 10)
+
+/** Monday of the ISO week containing `date`. */
+export function monday(date: string): string {
+  const d = utc(date)
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7))
+  return iso(d)
+}
+
+/** ISO 8601 week number. */
+export function isoWeek(date: string): number {
+  const thursday = utc(addDays(monday(date), 3)) // the week belongs to the year of its Thursday
+  const jan1 = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  return Math.floor((thursday.getTime() - jan1) / 86_400_000 / 7) + 1
+}
+
+export const monthStart = (date: string) => `${date.slice(0, 7)}-01`
+
+/** Shift a month start ('YYYY-MM-01') by `months`. */
+export function addMonths(month: string, months: number): string {
+  const d = utc(month)
+  d.setUTCMonth(d.getUTCMonth() + months)
+  return iso(d)
+}
+
+/** "Dezember 2026" */
+export const monthLabel = (month: string) =>
+  utc(month).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "14.12." */
+export const shortDate = (date: string) =>
+  utc(date).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
+
 /** Calendar arithmetic on a 'YYYY-MM-DD' string (done in UTC, so DST never shifts it). */
 export function addDays(date: string, days: number): string {
-  const d = new Date(`${date}T00:00:00Z`)
+  const d = utc(date)
   d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
+  return iso(d)
 }
