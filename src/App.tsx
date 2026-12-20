@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
 import SyncBanner from './components/SyncBanner'
-import { clearOfflineData, pending } from './lib/offline'
+import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -19,7 +19,11 @@ export default function App() {
 
   useEffect(() => {
     // Fires once with the stored session (INITIAL_SESSION), then on every login/logout.
-    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => {
+      // Before SyncBanner mounts and flushes: never replay or show another account's offline data.
+      if (s) adoptOwner(s.user.id)
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { applyPending, isNetworkMessage, type Write } from './offline'
+import { describe, expect, it, vi } from 'vitest'
+import { adoptOwner, applyPending, isNetworkMessage, pending, type Write } from './offline'
 
 type Row = { id: string; title: string; status: string; goal_id?: string | null }
 
@@ -41,5 +41,33 @@ describe('isNetworkMessage', () => {
   )
   it('ignores server errors', () => {
     expect(isNetworkMessage('new row violates row-level security policy')).toBe(false)
+  })
+})
+
+describe('adoptOwner', () => {
+  const store = new Map<string, string>()
+  const fake = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  }
+  // Object.keys(localStorage) lists the stored keys in a browser; mimic that.
+  const storage = new Proxy(fake, { ownKeys: () => [...store.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) })
+
+  it('keeps data for the same user, discards it for another user', () => {
+    vi.stubGlobal('localStorage', storage)
+    adoptOwner('alice')
+    store.set('offline-queue', '[{"table":"tasks","kind":"delete","id":"x"}]')
+    store.set('cache:heute:day', '[]')
+    store.set('other-setting', '1')
+
+    adoptOwner('alice')
+    expect(pending()).toHaveLength(1)
+
+    adoptOwner('bob')
+    expect(pending()).toHaveLength(0)
+    expect(store.has('cache:heute:day')).toBe(false)
+    expect(store.get('other-setting')).toBe('1')
+    vi.unstubAllGlobals()
   })
 })

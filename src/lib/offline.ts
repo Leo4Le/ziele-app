@@ -34,14 +34,28 @@ function save(key: string, value: unknown) {
 
 export const pending = () => read<Write[]>(QUEUE, [])
 
+const OWNER = 'offline-owner'
+
 /** On sign-out: forget cached rows and the queue, so nothing of this account stays on the device. */
 export function clearOfflineData() {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('cache:') || key === QUEUE || key === FAILED) localStorage.removeItem(key)
+      if (key.startsWith('cache:') || key === QUEUE || key === FAILED || key === OWNER) localStorage.removeItem(key)
     }
   } catch {
     /* storage blocked: nothing was stored */
+  }
+}
+
+/**
+ * Call with the signed-in user's id before anything is flushed. Cache and queue of a different
+ * account are discarded, so one account never sees or replays another's data. The same user
+ * signing in again (e.g. after the session expired offline) keeps their queued changes.
+ */
+export function adoptOwner(userId: string) {
+  if (read<string | null>(OWNER, null) !== userId) {
+    clearOfflineData()
+    save(OWNER, userId)
   }
 }
 export const failedWrites = () => read<string[]>(FAILED, [])
