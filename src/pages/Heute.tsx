@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
-import { addDays, berlinToday, shortDate } from '../lib/dates'
+import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
 import { supabase } from '../lib/supabase'
 import { confirmRemove, dropOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
-import type { Task } from '../types'
+import type { Goal, Task } from '../types'
 
 export default function Heute() {
   // shortcut: computed per render, a tab left open past midnight shows the old day until reload/next action
@@ -15,18 +15,37 @@ export default function Heute() {
   const [text, setText] = useState('')
   const [forTomorrow, setForTomorrow] = useState(false)
 
+  const [goals, setGoals] = useState<Goal[]>([])
+  const [weekTasks, setWeekTasks] = useState<Task[]>([])
+  // '' | 'g:<goal id>' | 'w:<week task id>'
+  const [link, setLink] = useState('')
+
   const load = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('tasks')
-      .select('*')
-      .eq('level', 'day')
-      .lte('planned_date', tomorrow)
-      // today + tomorrow in any state, plus every still-open task from earlier days
-      .or(`planned_date.gte.${today},status.eq.open`)
-      .order('planned_date')
-      .order('created_at')
-    if (!error) setTasks(data as Task[])
-    return { error }
+    const [t, g, w] = await Promise.all([
+      supabase
+        .from('tasks')
+        .select('*')
+        .eq('level', 'day')
+        .lte('planned_date', tomorrow)
+        // today + tomorrow in any state, plus every still-open task from earlier days
+        .or(`planned_date.gte.${today},status.eq.open`)
+        .order('planned_date')
+        .order('created_at'),
+      supabase.from('goals').select('*').eq('month', monthStart(today)).eq('status', 'open').order('created_at'),
+      supabase
+        .from('tasks')
+        .select('*')
+        .eq('level', 'week')
+        .eq('planned_week', monday(today))
+        .eq('status', 'open')
+        .order('created_at'),
+    ])
+    const failed = [t, g, w].find((r) => r.error)
+    if (failed) return failed
+    setTasks(t.data as Task[])
+    setGoals(g.data as Goal[])
+    setWeekTasks(w.data as Task[])
+    return { error: null }
   }, [today, tomorrow])
   const { busy, error, run, reload } = useRunner(load)
 
@@ -43,11 +62,13 @@ export default function Heute() {
 
   function addLines() {
     const planned_date = forTomorrow ? tomorrow : today
+    const parent = link.startsWith('w:') ? weekTasks.find((w) => w.id === link.slice(2)) : undefined
+    const goal_id = link.startsWith('g:') ? link.slice(2) : (parent?.goal_id ?? null)
     const rows = text
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-      .map((title) => ({ title, level: 'day', planned_date }))
+      .map((title) => ({ title, level: 'day', planned_date, goal_id, parent_task_id: parent?.id ?? null }))
     if (rows.length === 0) return
     setText('')
     void run(() => supabase.from('tasks').insert(rows))
@@ -86,7 +107,17 @@ export default function Heute() {
         </section>
       )}
 
-      <TaskList tasks={todays} busy={busy} onToggle={toggle} onRemove={remove} empty="Noch nichts für heute geplant." />
+      <TaskList
+        tasks={todays}
+        busy={busy}
+        onToggle={toggle}
+        onRemove={remove}
+        empty="Noch nichts für heute geplant."
+        extra={(t) => {
+          const goal = goals.find((g) => g.id === t.goal_id)
+          return goal && <span className="max-w-32 truncate text-xs text-gray-500">{goal.title}</span>
+        }}
+      />
 
       <form
         className="flex flex-col gap-2"
@@ -105,6 +136,36 @@ export default function Heute() {
           onChange={(e) => setText(e.target.value)}
           className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
         />
+        {(goals.length > 0 || weekTasks.length > 0) && (
+          <label className="flex items-center gap-2 text-sm">
+            Zuordnen
+            <select
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950"
+            >
+              <option value="">– nichts –</option>
+              {goals.length > 0 && (
+                <optgroup label="Monatsziel">
+                  {goals.map((g) => (
+                    <option key={g.id} value={`g:${g.id}`}>
+                      {g.title}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {weekTasks.length > 0 && (
+                <optgroup label="Wochenaufgabe">
+                  {weekTasks.map((w) => (
+                    <option key={w.id} value={`w:${w.id}`}>
+                      {w.title}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </label>
+        )}
         <div className="flex items-center justify-between gap-2">
           <div role="group" aria-label="Planen für" className="flex rounded-md border border-gray-300 text-sm dark:border-gray-700">
             {[false, true].map((tmr) => (

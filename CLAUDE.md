@@ -20,7 +20,7 @@ Sprache der Oberfläche: **Deutsch**. Zeitzone: **Europe/Berlin**. Wochen beginn
 | Login | Supabase Auth mit E-Mail + Passwort (Konto einmalig im Supabase-Dashboard angelegt, Registrierung aus). Magic Link (PKCE) nur als Ausweg; Code aus der Mail geht nicht, weil Mail-Vorlagen ohne eigenes SMTP nicht editierbar sind – nur der Besitzer nutzt die App |
 | Routing | `HashRouter` (wegen GitHub Pages, sonst 404 beim Neuladen von Unterseiten) |
 | Diagramme | Recharts |
-| Datum | date-fns (mit `de`-Locale) |
+| Datum | Eigene Helfer in `src/lib/dates.ts` (`Intl`, Europe/Berlin, Datumswerte als `YYYY-MM-DD`-Strings), kein date-fns |
 | Styling | Tailwind CSS, mobile-first, Dark Mode |
 | Hosting | GitHub Pages unter `https://<github-name>.github.io/<repo-name>/` |
 | Deployment | GitHub Actions: bei jedem Push auf `main` bauen und auf Pages veröffentlichen |

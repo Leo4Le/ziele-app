@@ -10,7 +10,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 3: Monat (Monatsziele mit Fortschritt)
 - [x] Phase 3: Woche (Wochenaufgaben, KW-Wechsel, gruppiert nach Ziel)
 - [x] Phase 3: Verschieben aus der Vorwoche, Tagesaufgabe aus Wochenaufgabe
-- [ ] Phase 3: Heute – Zuordnung zu Monatsziel/Wochenaufgabe
+- [x] Phase 3: Heute – Zuordnung zu Monatsziel/Wochenaufgabe
 - [ ] Phase 4: `stats.ts` mit Tests
 - [ ] Phase 4: Statistik-Seite mit allen Diagrammen
 - [ ] Phase 5: PWA (Manifest, Icons, Service Worker)
@@ -61,3 +61,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-20: Ziel löschen löscht keine Aufgaben, deren `goal_id` wird leer (`on delete set null`).
 - 2026-12-20: Woche: Verschieben-Abfrage erscheint nur in der aktuellen KW und listet alle offenen Wochenaufgaben früherer Wochen (wie Heute). Standardmäßig alle ausgewählt.
 - 2026-12-20: „→ heute“ aus einer Wochenaufgabe legt eine Tagesaufgabe mit `parent_task_id` an; bei einer künftigen Woche am Montag dieser Woche.
+- 2026-12-20: Heute: Zuordnung per Auswahlfeld (offene Monatsziele des Monats + offene Wochenaufgaben der KW). Wochenaufgabe gewählt → `goal_id` wird von ihr übernommen.
