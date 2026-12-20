@@ -2,3 +2,12 @@
 
 /* Dark mode follows the .dark class on <html> (set from the theme setting, see index.html). */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* Small "pop" when a task gets checked; skipped for people who prefer reduced motion. */
+@keyframes check-pop {
+  40% { transform: scale(1.35); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .check-pop:checked { animation: check-pop 250ms ease-out; }
+  .check-pop + label { transition: color 200ms; }
+}

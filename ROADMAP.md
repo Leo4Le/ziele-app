@@ -18,7 +18,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 6: Monats-Recap
 - [x] Phase 6: Jahresrückblick inkl. Wortzählung
 - [x] Phase 7: Dark-Mode-Umschalter
-- [ ] Phase 7: Animation beim Abhaken
+- [x] Phase 7: Animation beim Abhaken
 - [ ] Phase 7: Navigation mit Icons über den Wörtern
 - [ ] Phase 7: JSON-Export (Backup)
 

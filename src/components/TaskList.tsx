@@ -29,7 +29,7 @@ export default function TaskList(props: {
             checked={t.status === 'done'}
             disabled={props.busy}
             onChange={() => props.onToggle(t)}
-            className="size-5"
+            className="check-pop size-5 accent-blue-600"
           />
           <label htmlFor={`t-${t.id}`} className={`flex-1 ${t.status === 'done' ? 'text-gray-400 line-through' : ''}`}>
             {t.title}
