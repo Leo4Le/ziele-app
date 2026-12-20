@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { PeriodNav } from '../components/Controls'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
@@ -90,10 +91,12 @@ export default function Woche() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <button aria-label="Vorherige Woche" onClick={() => setWeek(addDays(week, -7))} className="px-3 text-xl">
-          ‹
-        </button>
+      <PeriodNav
+        prevLabel="Vorherige Woche"
+        nextLabel="Nächste Woche"
+        onPrev={() => setWeek(addDays(week, -7))}
+        onNext={() => setWeek(addDays(week, 7))}
+      >
         <div className="text-center">
           <h1 className="text-2xl font-bold">KW {isoWeek(week)}</h1>
           <p className="text-sm text-gray-500">
@@ -105,10 +108,7 @@ export default function Woche() {
             )}
           </p>
         </div>
-        <button aria-label="Nächste Woche" onClick={() => setWeek(addDays(week, 7))} className="px-3 text-xl">
-          ›
-        </button>
-      </div>
+      </PeriodNav>
       <ErrorBox error={error} />
 
       {carry.length > 0 && (

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Pill } from '../components/Controls'
 import Heatmap from '../components/Heatmap'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
-import { berlinToday, isoWeek, monday, monthStart } from '../lib/dates'
+import { berlinToday, isoWeek, monthStart } from '../lib/dates'
 import {
   byHour,
   byWeekday,
@@ -17,7 +18,7 @@ import {
   type PeriodKind,
 } from '../lib/stats'
 import { cachedRows } from '../lib/offline'
-import { fetchAll, supabase } from '../lib/supabase'
+import { fetchAll, fetchTasksInRange, supabase } from '../lib/supabase'
 import type { Goal, Task } from '../types'
 
 const periods: { kind: PeriodKind; label: string }[] = [
@@ -42,16 +43,7 @@ const fetchStats = (from: string, to: string) =>
     cachedRows<Task>(
       `stats:${from}:${to}`,
       'tasks',
-      fetchAll<Task>((a, b) =>
-        supabase
-          .from('tasks')
-          .select('*')
-          .or(
-            `and(planned_date.gte.${from},planned_date.lte.${to}),and(planned_week.gte.${monday(from)},planned_week.lte.${to})`,
-          )
-          .order('id')
-          .range(a, b),
-      ),
+      fetchTasksInRange(from, to),
     ),
     cachedRows<Goal>(
       `stats:goals:${from}:${to}`,
@@ -110,14 +102,9 @@ export default function Statistik() {
 
       <div role="group" aria-label="Zeitraum" className="flex flex-wrap gap-2">
         {periods.map((p) => (
-          <button
-            key={p.kind}
-            aria-pressed={kind === p.kind}
-            onClick={() => setKind(p.kind)}
-            className={`rounded-full border px-3 py-1 text-sm ${kind === p.kind ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-700'}`}
-          >
+          <Pill key={p.kind} active={kind === p.kind} onClick={() => setKind(p.kind)}>
             {p.label}
-          </button>
+          </Pill>
         ))}
       </div>
 

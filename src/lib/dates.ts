@@ -49,9 +49,15 @@ export function addMonths(month: string, months: number): string {
   return iso(d)
 }
 
+/** Last day of the month starting at `month`. */
+export const monthEnd = (month: string) => addDays(addMonths(month, 1), -1)
+
 /** "Dezember 2026" */
 export const monthLabel = (month: string) =>
   utc(month).toLocaleDateString('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** "Dezember" */
+export const monthName = (month: string) => monthLabel(month).split(' ')[0]
 
 /** "14.12." */
 export const shortDate = (date: string) =>

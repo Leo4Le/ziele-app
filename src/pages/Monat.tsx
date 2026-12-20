@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
@@ -70,15 +71,14 @@ export default function Monat() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <button aria-label="Vorheriger Monat" onClick={() => setMonth(addMonths(month, -1))} className="px-3 text-xl">
-          ‹
-        </button>
+      <PeriodNav
+        prevLabel="Vorheriger Monat"
+        nextLabel="Nächster Monat"
+        onPrev={() => setMonth(addMonths(month, -1))}
+        onNext={() => setMonth(addMonths(month, 1))}
+      >
         <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>
-        <button aria-label="Nächster Monat" onClick={() => setMonth(addMonths(month, 1))} className="px-3 text-xl">
-          ›
-        </button>
-      </div>
+      </PeriodNav>
       <ErrorBox error={error} />
 
       {goals.length === 0 && <p className="text-gray-500">Noch keine Ziele für diesen Monat.</p>}

@@ -1,6 +1,6 @@
 // Monthly recap / year review: pure functions over loaded tasks and goals.
 import type { Goal, Task } from '../types'
-import { addDays, addMonths, berlinToday } from './dates'
+import { berlinToday, monthEnd } from './dates'
 import { byHour, byWeekday, completionRate, dailyDone, periodTasks, streaks } from './stats'
 import { STOPWORDS } from './stopwords'
 
@@ -76,7 +76,7 @@ export function recap(
 export function yearByMonth(tasks: Task[], year: string) {
   const months = Array.from({ length: 12 }, (_, i) => {
     const month = `${year}-${String(i + 1).padStart(2, '0')}-01`
-    const inMonth = periodTasks(tasks, month, addDays(addMonths(month, 1), -1))
+    const inMonth = periodTasks(tasks, month, monthEnd(month))
     const r = completionRate(inMonth)
     return { month, rate: r.rate, done: r.done, planned: inMonth.length }
   })

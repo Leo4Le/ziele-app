@@ -1,4 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
+import type { Task } from '../types'
+import { monday } from './dates'
 
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
@@ -22,3 +24,14 @@ export async function fetchAll<T>(
     if (!data || data.length < PAGE) return { data: rows, error: null }
   }
 }
+
+/** Tasks planned in [from, to]: day tasks by date, week tasks by their Monday. */
+export const fetchTasksInRange = (from: string, to: string) =>
+  fetchAll<Task>((a, b) =>
+    supabase
+      .from('tasks')
+      .select('*')
+      .or(`and(planned_date.gte.${from},planned_date.lte.${to}),and(planned_week.gte.${monday(from)},planned_week.lte.${to})`)
+      .order('id')
+      .range(a, b),
+  )

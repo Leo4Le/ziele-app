@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { addMonths, berlinToday, monthLabel, monthStart } from '../lib/dates'
+import { addMonths, berlinToday, monthName, monthStart } from '../lib/dates'
 
 const KEY = 'recap-hint-dismissed'
 
@@ -20,7 +20,7 @@ export default function RecapHint() {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md bg-blue-50 p-3 text-sm dark:bg-blue-950">
       <Link to="/rueckblick" className="font-medium text-blue-700 dark:text-blue-300">
-        Dein Recap für {monthLabel(lastMonth).split(' ')[0]} ist da →
+        Dein Recap für {monthName(lastMonth)} ist da →
       </Link>
       <button
         aria-label="Hinweis ausblenden"

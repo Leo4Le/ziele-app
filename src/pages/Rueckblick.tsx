@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { PeriodNav, Pill } from '../components/Controls'
 import Heatmap from '../components/Heatmap'
 import { Card, CardStack, RecapCards } from '../components/RecapCards'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
-import { addDays, addMonths, berlinToday, monday, monthLabel, monthStart } from '../lib/dates'
+import { addDays, addMonths, berlinToday, monthEnd, monthLabel, monthName, monthStart } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { recap, topWords, yearByMonth } from '../lib/recap'
 import { completionRate, dailyDone, periodTasks } from '../lib/stats'
-import { fetchAll, supabase } from '../lib/supabase'
+import { fetchTasksInRange, supabase } from '../lib/supabase'
 import type { Goal, Task } from '../types'
 
 /** Tasks planned in [from, to] (day tasks by date, week tasks by their Monday) and goals of those months. */
@@ -17,16 +18,7 @@ const loadRange = (key: string, from: string, to: string) =>
     cachedRows<Task>(
       `rueckblick:${key}`,
       'tasks',
-      fetchAll<Task>((a, b) =>
-        supabase
-          .from('tasks')
-          .select('*')
-          .or(
-            `and(planned_date.gte.${from},planned_date.lte.${to}),and(planned_week.gte.${monday(from)},planned_week.lte.${to})`,
-          )
-          .order('id')
-          .range(a, b),
-      ),
+      fetchTasksInRange(from, to),
     ),
     cachedRows<Goal>(
       `rueckblick:goals:${key}`,
@@ -35,8 +27,6 @@ const loadRange = (key: string, from: string, to: string) =>
       (g) => g.month >= from && g.month <= to,
     ),
   ])
-
-const monthEnd = (month: string) => addDays(addMonths(month, 1), -1)
 
 export default function Rueckblick() {
   const [today] = useState(berlinToday)
@@ -84,27 +74,16 @@ export default function Rueckblick() {
       <ErrorBox error={error} />
       <div role="group" aria-label="Rückblick für" className="flex gap-2">
         {(['month', 'year'] as const).map((m) => (
-          <button
-            key={m}
-            aria-pressed={mode === m}
-            onClick={() => setMode(m)}
-            className={`rounded-full border px-3 py-1 text-sm ${mode === m ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 dark:border-gray-700'}`}
-          >
+          <Pill key={m} active={mode === m} onClick={() => setMode(m)}>
             {m === 'month' ? 'Monats-Recap' : 'Jahresrückblick'}
-          </button>
+          </Pill>
         ))}
       </div>
-      <div className="flex items-center justify-between">
-        <button aria-label="Zurück" onClick={() => step(-1)} className="px-3 text-xl">
-          ‹
-        </button>
+      <PeriodNav prevLabel="Zurück" nextLabel="Weiter" onPrev={() => step(-1)} onNext={() => step(1)} nextDisabled={atLatest}>
         <h2 className="text-lg font-semibold">Dein {isMonth ? monthLabel(month) : year}</h2>
-        <button aria-label="Weiter" disabled={atLatest} onClick={() => step(1)} className="px-3 text-xl disabled:opacity-30">
-          ›
-        </button>
-      </div>
+      </PeriodNav>
       <CardStack>
-        <RecapCards r={r} prevLabel={isMonth ? monthLabel(prevFrom).split(' ')[0] : 'dem Vorjahr'} />
+        <RecapCards r={r} prevLabel={isMonth ? monthName(prevFrom) : 'dem Vorjahr'} />
         {!isMonth && <YearCards tasks={tasks} year={String(year)} />}
       </CardStack>
     </div>
@@ -113,25 +92,24 @@ export default function Rueckblick() {
 
 function YearCards({ tasks, year }: { tasks: Task[]; year: string }) {
   const y = yearByMonth(tasks, year)
-  const name = (m: string) => monthLabel(m).split(' ')[0]
   const inYear = periodTasks(tasks, `${year}-01-01`, `${year}-12-31`)
-  const data = y.months.map((m) => ({ label: name(m.month).slice(0, 3), percent: m.rate === null ? null : Math.round(m.rate * 100) }))
+  const data = y.months.map((m) => ({ label: monthName(m.month).slice(0, 3), percent: m.rate === null ? null : Math.round(m.rate * 100) }))
   return (
     <>
       {y.bestByRate && (
         <Card title="Bester und schwächster Monat">
           <ul className="flex flex-col gap-2">
             <li>
-              Höchste Quote: <strong>{name(y.bestByRate.month)}</strong> ({Math.round((y.bestByRate.rate ?? 0) * 100)} %)
+              Höchste Quote: <strong>{monthName(y.bestByRate.month)}</strong> ({Math.round((y.bestByRate.rate ?? 0) * 100)} %)
             </li>
             <li>
-              Niedrigste Quote: <strong>{name(y.worstByRate!.month)}</strong> ({Math.round((y.worstByRate!.rate ?? 0) * 100)} %)
+              Niedrigste Quote: <strong>{monthName(y.worstByRate!.month)}</strong> ({Math.round((y.worstByRate!.rate ?? 0) * 100)} %)
             </li>
             <li>
-              Am meisten erledigt: <strong>{name(y.bestByCount!.month)}</strong> ({y.bestByCount!.done})
+              Am meisten erledigt: <strong>{monthName(y.bestByCount!.month)}</strong> ({y.bestByCount!.done})
             </li>
             <li>
-              Am wenigsten erledigt: <strong>{name(y.worstByCount!.month)}</strong> ({y.worstByCount!.done})
+              Am wenigsten erledigt: <strong>{monthName(y.worstByCount!.month)}</strong> ({y.worstByCount!.done})
             </li>
           </ul>
         </Card>
@@ -165,7 +143,7 @@ function YearCards({ tasks, year }: { tasks: Task[]; year: string }) {
             return (
               words.length > 0 && (
                 <li key={m.month}>
-                  <strong>{name(m.month)}:</strong> {words.map((w) => w.word).join(', ')}
+                  <strong>{monthName(m.month)}:</strong> {words.map((w) => w.word).join(', ')}
                 </li>
               )
             )
