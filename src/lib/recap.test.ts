@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { mostMoved, recap, topWords } from './recap'
+import { mostMoved, recap, topWords, yearByMonth } from './recap'
 
 const t = (over: Partial<Task>) =>
   ({ id: crypto.randomUUID(), title: 'x', level: 'day', goal_id: null, status: 'open', completed_at: null, ...over }) as Task
@@ -66,5 +66,25 @@ describe('recap', () => {
     expect(r.bestDay).toBeNull()
     expect(r.bestWeekday).toBeNull()
     expect(r.rateChange).toBeNull()
+  })
+})
+
+describe('yearByMonth', () => {
+  it('rate and done count per month, best and weakest by each', () => {
+    const tasks = [
+      t({ planned_date: '2026-01-05', status: 'done', completed_at: '2026-01-05T10:00:00Z' }),
+      t({ planned_date: '2026-01-06', status: 'open' }),
+      t({ planned_date: '2026-03-02', status: 'done', completed_at: '2026-03-02T10:00:00Z' }),
+      t({ planned_date: '2026-03-03', status: 'done', completed_at: '2026-03-03T10:00:00Z' }),
+      t({ planned_date: '2026-05-04', status: 'dropped' }),
+    ]
+    const y = yearByMonth(tasks, '2026')
+    expect(y.months).toHaveLength(12)
+    expect(y.months[0]).toMatchObject({ month: '2026-01-01', rate: 0.5, done: 1 })
+    expect(y.months[1]).toMatchObject({ rate: null, done: 0 })
+    expect(y.bestByRate?.month).toBe('2026-03-01')
+    expect(y.worstByRate?.month).toBe('2026-05-01') // months without tasks are ignored
+    expect(y.bestByCount?.month).toBe('2026-03-01')
+    expect(y.worstByCount?.month).toBe('2026-05-01')
   })
 })

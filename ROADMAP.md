@@ -16,7 +16,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 5: PWA (Manifest, Icons, Service Worker)
 - [x] Phase 5: Offline-Cache und Warteschlange
 - [x] Phase 6: Monats-Recap
-- [ ] Phase 6: Jahresrückblick inkl. Wortzählung
+- [x] Phase 6: Jahresrückblick inkl. Wortzählung
 - [ ] Phase 7: Dark-Mode-Umschalter
 - [ ] Phase 7: Animation beim Abhaken
 - [ ] Phase 7: Navigation mit Icons über den Wörtern
@@ -75,3 +75,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Offline-Daten gehören einem Konto (`offline-owner`). Meldet sich ein anderes Konto an, werden Cache und Warteschlange verworfen, bevor etwas abgespielt wird (Befund aus der automatischen Sicherheitsprüfung).
 - 2026-12-21: Recap-Hinweis „Dein Recap für … ist da“ erscheint in Heute an den Tagen 1–7 eines Monats, ausblendbar (gemerkt pro Gerät).
 - 2026-12-21: „Erstellt“ im Recap zählt nach `created_at` (Berlin-Datum), alle anderen Recap-Zahlen nach geplantem Datum bzw. `completed_at`. Wortzählung trennt auch an Bindestrichen („Mathe-Klausur“ → mathe, klausur); bei Gleichstand alphabetisch.
+- 2026-12-21: Jahresrückblick des laufenden Jahres ab Dezember, sonst ist das Vorjahr das neueste. Vergleich der Quote mit dem Vorjahr. Monate ohne geplante Aufgaben zählen nicht für bester/schwächster Monat.

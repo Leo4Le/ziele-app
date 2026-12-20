@@ -1,6 +1,6 @@
 // Monthly recap / year review: pure functions over loaded tasks and goals.
 import type { Goal, Task } from '../types'
-import { berlinToday } from './dates'
+import { addDays, addMonths, berlinToday } from './dates'
 import { byHour, byWeekday, completionRate, dailyDone, periodTasks, streaks } from './stats'
 import { STOPWORDS } from './stopwords'
 
@@ -36,7 +36,14 @@ function topBy(keys: string[]) {
 const argmax = (values: number[]) => (Math.max(...values) > 0 ? values.indexOf(Math.max(...values)) : null)
 
 /** Everything the recap cards show for [from, to]. `prevRate` = rate of the previous period, for ↑/↓. */
-export function recap(tasks: Task[], goals: Goal[], from: string, to: string, prevRate: number | null) {
+export function recap(
+  tasks: Task[],
+  goals: Goal[],
+  from: string,
+  to: string,
+  prevRate: number | null,
+  wordCount = 10,
+) {
   const inPeriod = periodTasks(tasks, from, to)
   const rate = completionRate(inPeriod)
   const days = new Map([...dailyDone(inPeriod)].filter(([d]) => d >= from && d <= to))
@@ -59,8 +66,28 @@ export function recap(tasks: Task[], goals: Goal[], from: string, to: string, pr
     activeDays: days.size,
     words: topWords(
       inPeriod.map((t) => t.title),
-      10,
+      wordCount,
     ),
     mostMoved: mostMoved(inPeriod),
+  }
+}
+
+/** Per-month numbers of a year plus best/weakest months (months without planned tasks are skipped). */
+export function yearByMonth(tasks: Task[], year: string) {
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const month = `${year}-${String(i + 1).padStart(2, '0')}-01`
+    const inMonth = periodTasks(tasks, month, addDays(addMonths(month, 1), -1))
+    const r = completionRate(inMonth)
+    return { month, rate: r.rate, done: r.done, planned: inMonth.length }
+  })
+  const active = months.filter((m) => m.planned > 0)
+  const pick = (better: (a: (typeof months)[0], b: (typeof months)[0]) => boolean) =>
+    active.reduce<(typeof months)[0] | null>((best, m) => (!best || better(m, best) ? m : best), null)
+  return {
+    months,
+    bestByRate: pick((a, b) => (a.rate ?? 0) > (b.rate ?? 0)),
+    worstByRate: pick((a, b) => (a.rate ?? 0) < (b.rate ?? 0)),
+    bestByCount: pick((a, b) => a.done > b.done),
+    worstByCount: pick((a, b) => a.done < b.done),
   }
 }
