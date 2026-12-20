@@ -75,3 +75,8 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 3. Erwartet: **„Success. No rows returned“**. Eine Warnung zu „destructive operation“ kommt von den `drop … if exists`-Zeilen → **Run this query**.
 4. Unter **Table Editor** gibt es jetzt zusätzlich `tags`, `recurring_tasks` und `week_reviews`.
 5. Schreib mir „Migration 001 ausgeführt“. Dann prüfe ich RLS der neuen Tabellen und pushe alles Wartende.
+
+## 11. Kategorien testen *(nach Migration 001 und dem nächsten Deployment)*
+
+1. ⚙ → **Kategorien**: z. B. „Uni“, „Sport“, „Privat“ anlegen, eine Farbe ändern.
+2. In **Heute** bei einer Aufgabe auf **…** tippen → Kategorie anhaken → **Speichern**. Unter dem Titel erscheint ein farbiger Punkt mit dem Namen.

@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react'
+import { updateTaskOp } from '../lib/tasks'
+import type { Op } from '../hooks/useRunner'
+import type { Tag, Task } from '../types'
+
+/** Modal to edit one task's details. Saves all changes at once on "Speichern". */
+export default function TaskDetail({
+  task,
+  tags,
+  onClose,
+  run,
+}: {
+  task: Task
+  tags: Tag[]
+  onClose: () => void
+  run: (...ops: Op[]) => Promise<void>
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [title, setTitle] = useState(task.title)
+  const [tagIds, setTagIds] = useState(task.tag_ids ?? [])
+
+  useEffect(() => {
+    ref.current?.showModal()
+  }, [])
+
+  function save() {
+    const values: Partial<Task> = {}
+    if (title.trim() && title.trim() !== task.title) values.title = title.trim()
+    if (tagIds.join() !== (task.tag_ids ?? []).join()) values.tag_ids = tagIds
+    if (Object.keys(values).length) void run(updateTaskOp(task.id, values))
+    onClose()
+  }
+
+  const toggleTag = (id: string) => setTagIds(tagIds.includes(id) ? tagIds.filter((x) => x !== id) : [...tagIds, id])
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="task-detail-title"
+      className="m-auto w-[min(32rem,calc(100%-2rem))] rounded-xl bg-white p-0 text-gray-900 backdrop:bg-black/40 dark:bg-gray-900 dark:text-gray-100"
+    >
+      <form
+        method="dialog"
+        className="flex flex-col gap-4 p-4"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save()
+        }}
+      >
+        <h2 id="task-detail-title" className="text-lg font-semibold">
+          Aufgabe bearbeiten
+        </h2>
+        <label className="flex flex-col gap-1 text-sm">
+          Titel
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="rounded-md border border-gray-300 bg-transparent px-3 py-2 text-base dark:border-gray-700"
+          />
+        </label>
+
+        <fieldset className="flex flex-col gap-1 text-sm">
+          <legend className="mb-1">Kategorien</legend>
+          {tags.length === 0 ? (
+            <p className="text-gray-500">Noch keine Kategorien. Lege sie unter ⚙ Einstellungen an.</p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <label
+                  key={t.id}
+                  className="flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-300 px-2 py-1 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50 dark:border-gray-700 dark:has-[:checked]:bg-blue-950"
+                >
+                  <input type="checkbox" checked={tagIds.includes(t.id)} onChange={() => toggleTag(t.id)} className="sr-only" />
+                  <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: t.color }} />
+                  {t.name}
+                </label>
+              ))}
+            </div>
+          )}
+        </fieldset>
+
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-gray-600 dark:text-gray-300">
+            Abbrechen
+          </button>
+          <button type="submit" className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white">
+            Speichern
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}

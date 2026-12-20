@@ -19,7 +19,20 @@ describe('applyPending', () => {
     ]
     expect(applyPending(rows, 'tasks', queue)).toEqual([
       { id: 'a', title: 'A', status: 'done' },
-      { id: 'c', title: 'C2', status: 'open', goal_id: null, completed_at: null, parent_task_id: null, moved_to_id: null },
+      {
+        id: 'c',
+        title: 'C2',
+        status: 'open',
+        goal_id: null,
+        completed_at: null,
+        parent_task_id: null,
+        moved_to_id: null,
+        tag_ids: [],
+        notes: null,
+        checklist: [],
+        estimate_minutes: null,
+        recurring_id: null,
+      },
     ])
   })
 

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import type { Task } from '../types'
+import type { Tag, Task } from '../types'
+import TagChips from './TagChips'
 
 export function ErrorBox({ error }: { error: string }) {
   if (!error) return null
@@ -17,6 +18,8 @@ export default function TaskList(props: {
   onRemove: (t: Task) => void
   empty?: string
   extra?: (t: Task) => ReactNode
+  tags?: Tag[]
+  onOpen?: (t: Task) => void
 }) {
   if (props.tasks.length === 0) return props.empty ? <p className="text-gray-500">{props.empty}</p> : null
   return (
@@ -31,10 +34,21 @@ export default function TaskList(props: {
             onChange={() => props.onToggle(t)}
             className="check-pop size-5 accent-blue-600"
           />
-          <label htmlFor={`t-${t.id}`} className={`flex-1 ${t.status === 'done' ? 'text-gray-400 line-through' : ''}`}>
-            {t.title}
+          <label htmlFor={`t-${t.id}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>{t.title}</span>
+            {props.tags && <TagChips ids={t.tag_ids ?? []} tags={props.tags} />}
           </label>
           {props.extra?.(t)}
+          {props.onOpen && (
+            <button
+              disabled={props.busy}
+              onClick={() => props.onOpen!(t)}
+              aria-label={`${t.title} bearbeiten`}
+              className="px-1 text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
+            >
+              …
+            </button>
+          )}
           <button
             disabled={props.busy}
             onClick={() => props.onRemove(t)}

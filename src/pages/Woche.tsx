@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
+import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { useTags } from '../hooks/useTags'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { supabase } from '../lib/supabase'
@@ -49,6 +51,8 @@ export default function Woche() {
     return t.error ? t : g
   }, [week])
   const { busy, error, run, reload } = useRunner(load)
+  const { tags } = useTags()
+  const [open, setOpen] = useState<Task | null>(null)
 
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
@@ -159,6 +163,8 @@ export default function Woche() {
         <section key={g.key}>
           <h2 className="mb-1 font-semibold">{g.title}</h2>
           <TaskList
+            tags={tags}
+            onOpen={setOpen}
             tasks={g.tasks}
             busy={busy}
             onToggle={(t) => void run(toggleOp(t))}
@@ -216,6 +222,7 @@ export default function Woche() {
           </button>
         </div>
       </form>
+      {open && <TaskDetail task={open} tags={tags} run={run} onClose={() => setOpen(null)} />}
     </div>
   )
 }

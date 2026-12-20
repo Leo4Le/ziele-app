@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import TagManager from '../components/TagManager'
 import { ErrorBox } from '../components/TaskList'
 import { berlinToday } from '../lib/dates'
 import { download } from '../lib/download'
@@ -27,6 +28,7 @@ export default function Einstellungen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Einstellungen</h1>
       <ErrorBox error={error} />
+      <TagManager />
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Backup</h2>
         <p className="text-sm text-gray-500">Alle Ziele und Aufgaben als JSON-Datei herunterladen.</p>

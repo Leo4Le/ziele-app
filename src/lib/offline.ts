@@ -3,7 +3,7 @@
 // at replay time), fine for one user on two devices; upgrade to per-row updated_at checks if edits collide.
 import { supabase } from './supabase'
 
-type Table = 'tasks' | 'goals'
+type Table = 'tasks' | 'goals' | 'tags' | 'recurring_tasks' | 'week_reviews'
 type Values = Record<string, unknown>
 export type Write =
   | { table: Table; kind: 'insert'; rows: Values[] }
@@ -104,8 +104,22 @@ export async function flush() {
 }
 
 const DEFAULTS: Record<Table, Values> = {
-  tasks: { status: 'open', goal_id: null, completed_at: null, parent_task_id: null, moved_to_id: null },
+  tasks: {
+    status: 'open',
+    goal_id: null,
+    completed_at: null,
+    parent_task_id: null,
+    moved_to_id: null,
+    tag_ids: [],
+    notes: null,
+    checklist: [],
+    estimate_minutes: null,
+    recurring_id: null,
+  },
   goals: { status: 'open', completed_at: null, description: null, color: null },
+  tags: { color: '#2563eb' },
+  recurring_tasks: { level: 'day', weekdays: [], goal_id: null, tag_ids: [], active: true },
+  week_reviews: { went_well: null, improve: null, next_focus: null },
 }
 
 /** Rows as they will look once the queued writes for `table` are applied. Pure. */

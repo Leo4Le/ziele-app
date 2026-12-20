@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import RecapHint from '../components/RecapHint'
+import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
+import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
@@ -65,6 +67,8 @@ export default function Heute() {
     return { error: null }
   }, [today, tomorrow])
   const { busy, error, run, reload } = useRunner(load)
+  const { tags } = useTags()
+  const [open, setOpen] = useState<Task | null>(null)
 
   useEffect(() => {
     // Fetching from Supabase is syncing with an external system; state is set after the await.
@@ -126,6 +130,8 @@ export default function Heute() {
       )}
 
       <TaskList
+        tags={tags}
+        onOpen={setOpen}
         tasks={todays}
         busy={busy}
         onToggle={toggle}
@@ -211,9 +217,10 @@ export default function Heute() {
       {tomorrows.length > 0 && (
         <section>
           <h2 className="mb-2 font-semibold">Für morgen geplant</h2>
-          <TaskList tasks={tomorrows} busy={busy} onToggle={toggle} onRemove={remove} />
+          <TaskList tasks={tomorrows} busy={busy} onToggle={toggle} onRemove={remove} tags={tags} onOpen={setOpen} />
         </section>
       )}
+      {open && <TaskDetail task={open} tags={tags} run={run} onClose={() => setOpen(null)} />}
     </div>
   )
 }

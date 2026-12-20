@@ -24,7 +24,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 
 ## Extras
 
-- [ ] Kategorien/Tags mit Farben
+- [x] Kategorien/Tags mit Farben
 - [ ] Wiederkehrende Aufgaben
 - [ ] Top 3 des Tages
 - [ ] Rückgängig beim Löschen
@@ -83,3 +83,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: „Top 3 des Tages“ nutzt das vorhandene Feld `priority = 1` (max. 3 pro Tag, in der App erzwungen) – keine neue Spalte.
 - 2026-12-21: Unteraufgaben als `checklist` (JSON-Array) an der Aufgabe statt als eigene Aufgaben: zählen nicht in der Statistik, ein einziges Update pro Änderung (offline-freundlich).
 - 2026-12-21: Sicherheitsbefund zu 001: Aufgaben verweisen über einen zusammengesetzten Fremdschlüssel `(recurring_id, user_id)` nur auf Wiederholungen desselben Kontos; eindeutige Indizes enthalten `user_id` und werden per drop/create angelegt. (goal_id/parent_task_id aus schema.sql verweisen weiter einfach auf die id – fremde Zeilen sind per RLS unsichtbar, Registrierung ist aus.)
+- 2026-12-21: Tags werden unter ⚙ Einstellungen verwaltet und über den neuen Detail-Dialog einer Aufgabe („…“) zugeordnet. Der Dialog sammelt alle Änderungen und speichert mit einem Update. Neue Tags bekommen reihum eine Farbe aus einer festen Palette; ändern per Farbwähler.

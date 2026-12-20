@@ -9,5 +9,5 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .check-pop:checked { animation: check-pop 250ms ease-out; }
-  .check-pop + label { transition: color 200ms; }
+  .check-pop + label span { transition: color 200ms; }
 }

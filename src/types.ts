@@ -32,4 +32,41 @@ export interface Task {
   created_at: string
   completed_at: string | null
   updated_at: string
+  // Migration 001
+  tag_ids: string[]
+  notes: string | null
+  checklist: ChecklistItem[]
+  estimate_minutes: number | null
+  recurring_id: string | null
+}
+
+export interface ChecklistItem {
+  id: string
+  title: string
+  done: boolean
+}
+
+export interface Tag {
+  id: string
+  name: string
+  color: string // '#rrggbb'
+}
+
+export interface RecurringTask {
+  id: string
+  title: string
+  level: 'week' | 'day'
+  weekdays: number[] // ISO 1 = Mo … 7 = So; empty = every day
+  goal_id: string | null
+  tag_ids: string[]
+  start_date: string
+  active: boolean
+}
+
+export interface WeekReview {
+  id: string
+  week: string
+  went_well: string | null
+  improve: string | null
+  next_focus: string | null
 }
