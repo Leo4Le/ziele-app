@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import Nav from './components/Nav'
 import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
@@ -13,6 +13,7 @@ import Monat from './pages/Monat'
 // Charts (recharts) are heavy: load these pages only when opened.
 const Statistik = lazy(() => import('./pages/Statistik'))
 const Rueckblick = lazy(() => import('./pages/Rueckblick'))
+const Einstellungen = lazy(() => import('./pages/Einstellungen'))
 
 export default function App() {
   // undefined = still checking the stored session
@@ -40,6 +41,9 @@ export default function App() {
             <SyncBanner />
             <div className="flex items-center justify-end gap-2">
               <ThemeToggle />
+              <Link to="/einstellungen" aria-label="Einstellungen" title="Einstellungen" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
+                ⚙
+              </Link>
               <button
                 onClick={() => {
                   const waiting = pending().length
@@ -60,6 +64,7 @@ export default function App() {
                 <Route path="/monat" element={<Monat />} />
                 <Route path="/statistik" element={<Statistik />} />
                 <Route path="/rueckblick" element={<Rueckblick />} />
+                <Route path="/einstellungen" element={<Einstellungen />} />
                 <Route path="*" element={<Navigate to="/heute" replace />} />
               </Routes>
             </Suspense>

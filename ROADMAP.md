@@ -20,7 +20,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Phase 7: Dark-Mode-Umschalter
 - [x] Phase 7: Animation beim Abhaken
 - [x] Phase 7: Navigation mit Icons über den Wörtern
-- [ ] Phase 7: JSON-Export (Backup)
+- [x] Phase 7: JSON-Export (Backup)
 
 ## Extras
 
@@ -77,3 +77,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: „Erstellt“ im Recap zählt nach `created_at` (Berlin-Datum), alle anderen Recap-Zahlen nach geplantem Datum bzw. `completed_at`. Wortzählung trennt auch an Bindestrichen („Mathe-Klausur“ → mathe, klausur); bei Gleichstand alphabetisch.
 - 2026-12-21: Jahresrückblick des laufenden Jahres ab Dezember, sonst ist das Vorjahr das neueste. Vergleich der Quote mit dem Vorjahr. Monate ohne geplante Aufgaben zählen nicht für bester/schwächster Monat.
 - 2026-12-21: Dark Mode über die Klasse `.dark` auf <html> (Tailwind `@custom-variant`). Umschalter oben rechts: System → Hell → Dunkel, gemerkt pro Gerät. Ein kleines Inline-Skript in index.html setzt die Klasse vor dem ersten Zeichnen.
+- 2026-12-21: Neue Seite **Einstellungen** (Zahnrad oben rechts, nicht in der Hauptnavigation, damit diese bei 5 Einträgen bleibt). Dort liegen Backup/Export, später Import und Push-Einstellungen.

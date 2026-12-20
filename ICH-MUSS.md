@@ -59,3 +59,9 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 
 1. Öffne **Rückblick**. Er zeigt den letzten abgeschlossenen Monat (jetzt: November – vermutlich noch leer, weil die App erst seit Dezember läuft).
 2. Ab dem 1. Januar steht in **Heute** „Dein Recap für Dezember ist da →“. Tippe darauf und wische durch die Karten.
+
+## 9. Phase 7 ansehen *(nach dem nächsten Deployment)*
+
+1. Oben rechts: **◐** wechselt das Design System → Hell → Dunkel.
+2. Unten in der Navigation stehen jetzt Icons über den Wörtern.
+3. **⚙** → **Backup herunterladen (JSON)**: Die Datei enthält alle Ziele und Aufgaben. Leg sie z. B. in deine Cloud.
