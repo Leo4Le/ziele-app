@@ -82,3 +82,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Ab Migration 001 wird gar nicht mehr gepusht, bis der Besitzer sie ausgeführt hat (auch keine Features ohne DB-Änderung – Regel wörtlich genommen). Commits sammeln sich lokal; die Reihenfolge der Extras bleibt wie gewünscht.
 - 2026-12-21: „Top 3 des Tages“ nutzt das vorhandene Feld `priority = 1` (max. 3 pro Tag, in der App erzwungen) – keine neue Spalte.
 - 2026-12-21: Unteraufgaben als `checklist` (JSON-Array) an der Aufgabe statt als eigene Aufgaben: zählen nicht in der Statistik, ein einziges Update pro Änderung (offline-freundlich).
+- 2026-12-21: Sicherheitsbefund zu 001: eindeutige Wiederholungs-Indizes enthalten `user_id`. Fremd-Verweise (goal_id/recurring_id auf fremde Zeilen) sind nicht lesbar (RLS) und bei abgeschalteter Registrierung praktisch ausgeschlossen; zusammengesetzte Fremdschlüssel daher nicht umgesetzt.

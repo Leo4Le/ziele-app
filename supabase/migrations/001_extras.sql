@@ -51,10 +51,11 @@ alter table public.tasks add column if not exists checklist jsonb not null defau
 alter table public.tasks add column if not exists estimate_minutes smallint check (estimate_minutes > 0);
 alter table public.tasks add column if not exists recurring_id uuid references public.recurring_tasks (id) on delete set null;
 
--- Jede Wiederholung höchstens einmal pro Tag bzw. Woche (auch wenn zwei Geräte gleichzeitig erzeugen)
-create unique index if not exists tasks_recurring_day_idx on public.tasks (recurring_id, planned_date)
+-- Jede Wiederholung höchstens einmal pro Tag bzw. Woche (auch wenn zwei Geräte gleichzeitig erzeugen).
+-- user_id im Index: ein fremdes Konto kann mit einer fremden recurring_id keinen Platz des Besitzers belegen.
+create unique index if not exists tasks_recurring_day_idx on public.tasks (user_id, recurring_id, planned_date)
   where recurring_id is not null and level = 'day';
-create unique index if not exists tasks_recurring_week_idx on public.tasks (recurring_id, planned_week)
+create unique index if not exists tasks_recurring_week_idx on public.tasks (user_id, recurring_id, planned_week)
   where recurring_id is not null and level = 'week';
 
 -- updated_at-Trigger (Funktion aus schema.sql)
