@@ -4,7 +4,7 @@ import { Pill } from '../components/Controls'
 import Heatmap from '../components/Heatmap'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
-import { berlinToday, isoWeek, monthStart } from '../lib/dates'
+import { berlinToday, days, isoWeek, monthStart } from '../lib/dates'
 import {
   byHour,
   byWeekday,
@@ -112,7 +112,7 @@ export default function Statistik() {
         <Stat label="Umsetzungsquote" value={pct(rate.rate)} big />
         <Stat label="Erledigt" value={`${rate.done} von ${rate.done + rate.open + rate.dropped}`} />
         <Stat label="Verschoben" value={`${rate.moved} (${pct(rate.movedRate)})`} />
-        <Stat label="Streak" value={`${streak.current} Tage`} hint={`längste: ${streak.longest}`} />
+        <Stat label="Streak" value={days(streak.current)} hint={`längste: ${days(streak.longest)}`} />
       </section>
 
       {weekly.length > 1 && (

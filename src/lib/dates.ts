@@ -69,3 +69,6 @@ export function addDays(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days)
   return iso(d)
 }
+
+/** "1 Tag", "3 Tage" */
+export const days = (n: number) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`

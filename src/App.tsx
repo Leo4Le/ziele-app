@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import ErrorBoundary from './components/ErrorBoundary'
 import Nav from './components/Nav'
 import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
@@ -19,6 +20,7 @@ const Einstellungen = lazy(() => import('./pages/Einstellungen'))
 export default function App() {
   // undefined = still checking the stored session
   const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     // Fires once with the stored session (INITIAL_SESSION), then on every login/logout.
@@ -58,18 +60,21 @@ export default function App() {
                 Abmelden
               </button>
             </div>
-            <Suspense fallback={<p className="text-gray-500">Lädt …</p>}>
-              <Routes>
-                <Route path="/" element={<Navigate to="/heute" replace />} />
-                <Route path="/heute" element={<Heute />} />
-                <Route path="/woche" element={<Woche />} />
-                <Route path="/monat" element={<Monat />} />
-                <Route path="/statistik" element={<Statistik />} />
-                <Route path="/rueckblick" element={<Rueckblick />} />
-                <Route path="/einstellungen" element={<Einstellungen />} />
-                <Route path="*" element={<Navigate to="/heute" replace />} />
-              </Routes>
-            </Suspense>
+            {/* keyed by page: navigating away clears an error */}
+            <ErrorBoundary key={pathname}>
+              <Suspense fallback={<p className="text-gray-500">Lädt …</p>}>
+                <Routes>
+                  <Route path="/" element={<Navigate to="/heute" replace />} />
+                  <Route path="/heute" element={<Heute />} />
+                  <Route path="/woche" element={<Woche />} />
+                  <Route path="/monat" element={<Monat />} />
+                  <Route path="/statistik" element={<Statistik />} />
+                  <Route path="/rueckblick" element={<Rueckblick />} />
+                  <Route path="/einstellungen" element={<Einstellungen />} />
+                  <Route path="*" element={<Navigate to="/heute" replace />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
           </main>
         </div>
       ) : (

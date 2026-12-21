@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { shortDate } from '../lib/dates'
+import { days, shortDate } from '../lib/dates'
 import type { recap } from '../lib/recap'
 
 const weekdays = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
@@ -93,8 +93,8 @@ export function RecapCards({ r, prevLabel }: { r: ReturnType<typeof recap>; prev
       </Card>
 
       <Card title="Längste Serie">
-        <Big>{r.longestStreak} Tage</Big>
-        <p className="mt-1">am Stück mit mindestens einer erledigten Aufgabe · {r.activeDays} aktive Tage insgesamt</p>
+        <Big>{days(r.longestStreak)}</Big>
+        <p className="mt-1">am Stück mit mindestens einer erledigten Aufgabe · {r.activeDays === 1 ? "1 aktiver Tag" : `${r.activeDays} aktive Tage`} insgesamt</p>
       </Card>
 
       {r.words.length > 0 && (
