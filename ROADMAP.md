@@ -42,7 +42,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Pomodoro-Timer
 - [x] Kalenderansicht
 - [x] Statistik: Aufschiebe-Index und Quote pro Kategorie
-- [ ] CSV/JSON-Export und -Import
+- [x] CSV/JSON-Export und -Import
 
 ## Zum Schluss
 
@@ -99,3 +99,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Pomodoro: Start aus dem Aufgaben-Dialog (🍅), 25 min Fokus / 5 min Pause im Wechsel, Leiste oben über dem Inhalt mit Pause/Stopp, Ton + Vibration am Phasenende, Stand im localStorage (übersteht Neuladen, wird beim Abmelden gelöscht). Anzahl Pomodoros pro Aufgabe wird nicht gespeichert.
 - 2026-12-21: Kalender (Link „🗓 Kalenderansicht“ unter Monat, Route /kalender, nicht in der Hauptnavigation): Monatsraster Mo–So mit Tagesaufgaben, Tag antippen zeigt seine Aufgaben zum Abhaken.
 - 2026-12-21: Aufschiebe-Index = Verschiebungen pro Aufgabe im Zeitraum (über die moved_to_id-Ketten; Kette endet an einer nicht verschobenen Aufgabe oder verlässt den Zeitraum). Quote pro Kategorie zählt eine Aufgabe in jeder ihrer Kategorien.
+- 2026-12-21: Export: JSON-Backup (Version 2, alle 5 Tabellen) und Aufgaben als CSV (Semikolon, UTF-8 mit BOM für Excel). Import: JSON-Backup oder CSV (Pflichtspalten title + planned_date bzw. planned_week). Nur bekannte Spalten wohlgeformter Zeilen, nie user_id; vorhandene ids werden übersprungen (doppelter Import ist harmlos). CSV-Spalten goal/tags werden beim Import ignoriert.

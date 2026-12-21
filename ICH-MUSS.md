@@ -151,3 +151,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. **Monat** → **🗓 Kalenderansicht**: Monatsraster mit deinen Tagesaufgaben, heute ist blau markiert.
 2. Einen Tag antippen: darunter stehen seine Aufgaben zum Abhaken.
+
+## 25. Export/Import testen *(nach dem nächsten Deployment)*
+
+1. ⚙ → **Backup herunterladen (JSON)** und **Aufgaben als CSV**: beide Dateien öffnen sich bzw. landen im Download-Ordner. Die CSV in Excel/Numbers öffnen – Umlaute korrekt?
+2. Die JSON-Datei gleich wieder unter **Importieren** auswählen: Meldung „Nichts Neues zu importieren“ (nichts wird doppelt angelegt).
