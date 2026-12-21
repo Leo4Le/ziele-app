@@ -5,7 +5,8 @@ type Result = { error: { message: string } | null }
 export type Op = () => PromiseLike<Result>
 
 /**
- * `load` fetches and stores data, returning Supabase's { error }.
+ * `load` fetches and stores data, returning Supabase's { error }. It runs on mount, whenever
+ * `load` changes (keep it in useCallback) and after offline sync.
  * `run` executes writes in order, stops at the first error, then reloads.
  */
 export function useRunner(load: Op) {
@@ -16,6 +17,12 @@ export function useRunner(load: Op) {
     const { error } = await load()
     if (error) setError(error.message)
   }, [load])
+
+  useEffect(() => {
+    // Fetching from Supabase is syncing with an external system; state is set after the await.
+    // oxlint-disable-next-line react/set-state-in-effect
+    void reload()
+  }, [reload])
 
   // Offline queue replayed or changed: show the fresh state.
   useEffect(() => {
@@ -38,5 +45,5 @@ export function useRunner(load: Op) {
     setBusy(false)
   }
 
-  return { busy, error, run, reload }
+  return { busy, error, run }
 }

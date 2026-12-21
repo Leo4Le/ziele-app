@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Pill } from '../components/Controls'
 import Achievements from '../components/Achievements'
@@ -83,12 +83,7 @@ export default function Statistik() {
     setDoneAll(d.data)
     return { error: null }
   }, [kind, today])
-  const { error, reload } = useRunner(load)
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { error } = useRunner(load)
 
   const inPeriod = periodTasks(tasks, from, to)
   const rate = completionRate(inPeriod)
@@ -176,21 +171,17 @@ export default function Statistik() {
           <h2 className="mb-2 font-semibold">Quote pro Kategorie</h2>
           <ul className="flex flex-col gap-2">
             {byTag.map(({ tag, rate: r }) => (
-              <li key={tag.id}>
-                <div className="flex justify-between text-sm">
-                  <span className="flex items-center gap-1.5">
+              <RateRow
+                key={tag.id}
+                label={
+                  <>
                     <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: tag.color }} />
                     {tag.name}
-                  </span>
-                  <span className="text-gray-500">
-                    {r.done}/{r.done + r.open + r.dropped} · {pct(r.rate)}
-                    {r.moved > 0 && ` · ${r.moved} verschoben`}
-                  </span>
-                </div>
-                <div className="mt-1 h-2 rounded-full bg-gray-200 dark:bg-gray-800">
-                  <div className="h-2 rounded-full bg-blue-600" style={{ width: `${Math.round((r.rate ?? 0) * 100)}%` }} />
-                </div>
-              </li>
+                  </>
+                }
+                detail={`${r.done}/${r.done + r.open + r.dropped} · ${pct(r.rate)}${r.moved > 0 ? ` · ${r.moved} verschoben` : ''}`}
+                percent={Math.round((r.rate ?? 0) * 100)}
+              />
             ))}
           </ul>
         </section>
@@ -202,19 +193,7 @@ export default function Statistik() {
           <ul className="flex flex-col gap-2">
             {goals.map((g) => {
               const p = goalProgress(g, tasks)
-              return (
-                <li key={g.id}>
-                  <div className="flex justify-between text-sm">
-                    <span>{g.title}</span>
-                    <span className="text-gray-500">
-                      {p.done}/{p.total} · {p.percent} %
-                    </span>
-                  </div>
-                  <div className="mt-1 h-2 rounded-full bg-gray-200 dark:bg-gray-800">
-                    <div className="h-2 rounded-full bg-blue-600" style={{ width: `${p.percent}%` }} />
-                  </div>
-                </li>
-              )
+              return <RateRow key={g.id} label={g.title} detail={`${p.done}/${p.total} · ${p.percent} %`} percent={p.percent} />
             })}
           </ul>
         </section>
@@ -232,6 +211,21 @@ function Stat({ label, value, hint, big }: { label: string; value: string; hint?
       <div className={big ? 'text-3xl font-bold' : 'text-xl font-semibold'}>{value}</div>
       {hint && <div className="text-xs text-gray-500">{hint}</div>}
     </div>
+  )
+}
+
+/** Label and numbers above a progress bar. */
+function RateRow({ label, detail, percent }: { label: React.ReactNode; detail: string; percent: number }) {
+  return (
+    <li>
+      <div className="flex justify-between text-sm">
+        <span className="flex items-center gap-1.5">{label}</span>
+        <span className="text-gray-500">{detail}</span>
+      </div>
+      <div className="mt-1 h-2 rounded-full bg-gray-200 dark:bg-gray-800">
+        <div className="h-2 rounded-full bg-blue-600" style={{ width: `${percent}%` }} />
+      </div>
+    </li>
   )
 }
 

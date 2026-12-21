@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PeriodNav, Pill } from '../components/Controls'
 import Heatmap from '../components/Heatmap'
@@ -51,12 +51,7 @@ export default function Rueckblick() {
     }
     return t.error ? t : g
   }, [mode, month, year])
-  const { error, reload } = useRunner(load)
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { error } = useRunner(load)
 
   const isMonth = mode === 'month'
   const [from, to, prevFrom, prevTo] = isMonth

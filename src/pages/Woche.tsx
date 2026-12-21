@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
@@ -62,14 +62,9 @@ export default function Woche() {
     setReviews(r.data)
     return { error: null }
   }, [week, today])
-  const { busy, error, run, reload } = useRunner(load)
+  const { busy, error, run } = useRunner(load)
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
 
   const current = tasks.filter((t) => t.planned_week === week && (t.status === 'open' || t.status === 'done'))
   // Carry-over prompt only on the current week, so browsing old weeks doesn't nag.

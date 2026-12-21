@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
@@ -45,12 +45,7 @@ export default function Monat() {
     }
     return t
   }, [month])
-  const { busy, error, run, reload } = useRunner(load)
-
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { busy, error, run } = useRunner(load)
 
   function add() {
     if (!title.trim()) return

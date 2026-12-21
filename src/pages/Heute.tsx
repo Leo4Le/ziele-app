@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import RecapHint from '../components/RecapHint'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
@@ -68,15 +68,9 @@ export default function Heute() {
     setWeekTasks(w.data)
     return { error: null }
   }, [today, tomorrow])
-  const { busy, error, run, reload } = useRunner(load)
+  const { busy, error, run } = useRunner(load)
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)
-
-  useEffect(() => {
-    // Fetching from Supabase is syncing with an external system; state is set after the await.
-    // oxlint-disable-next-line react/set-state-in-effect
-    void reload()
-  }, [reload])
 
   const overdue = tasks.filter((t) => t.planned_date! < today)
   const visible = (t: Task) => t.status === 'open' || t.status === 'done'

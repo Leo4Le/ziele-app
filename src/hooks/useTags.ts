@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { cachedRows } from '../lib/offline'
 import { supabase } from '../lib/supabase'
 import type { Tag } from '../types'
@@ -12,10 +12,6 @@ export function useTags() {
     if (!r.error) setTags(r.data)
     return r
   }, [])
-  const { reload, run, busy, error } = useRunner(load)
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { run, busy, error } = useRunner(load)
   return { tags, run, busy, error }
 }

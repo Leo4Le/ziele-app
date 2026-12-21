@@ -54,13 +54,11 @@ export default function Benachrichtigungen() {
     }
     return r
   }, [])
-  const { busy, error, run, reload } = useRunner(load)
+  const { busy, error, run } = useRunner(load)
 
   useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase / the browser
-    void reload()
     void currentSubscription().then((s) => setSubscribed(!!s))
-  }, [reload])
+  }, [])
 
   async function togglePush() {
     setWorking(true)

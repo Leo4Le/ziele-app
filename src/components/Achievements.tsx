@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useRunner } from '../hooks/useRunner'
 import { achievements } from '../lib/achievements'
 import { berlinToday } from '../lib/dates'
@@ -26,11 +26,7 @@ export default function Achievements() {
     }
     return t.error ? t : g
   }, [])
-  const { error, reload } = useRunner(load)
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { error } = useRunner(load)
 
   const list = achievements(tasks, goals, berlinToday())
   const earned = list.filter((a) => a.earned).length

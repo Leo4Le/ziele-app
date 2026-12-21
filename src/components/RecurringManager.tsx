@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { useRunner } from '../hooks/useRunner'
 import { berlinToday } from '../lib/dates'
 import { cachedRows, write } from '../lib/offline'
@@ -32,11 +32,7 @@ export default function RecurringManager() {
     if (!r.error) setRules(r.data)
     return r
   }, [])
-  const { busy, error, run, reload } = useRunner(load)
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { busy, error, run } = useRunner(load)
 
   // A changed rule should show up in Heute/Woche right away, not tomorrow.
   const refreshInstances = async () => {

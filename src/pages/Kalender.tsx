@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
@@ -37,11 +37,7 @@ export default function Kalender() {
     if (!r.error) setTasks(r.data)
     return r
   }, [first, last])
-  const { busy, error, run, reload } = useRunner(load)
-  useEffect(() => {
-    // oxlint-disable-next-line react/set-state-in-effect -- fetching from Supabase
-    void reload()
-  }, [reload])
+  const { busy, error, run } = useRunner(load)
 
   const days: string[] = []
   for (let d = first; d <= last; d = addDays(d, 1)) days.push(d)
