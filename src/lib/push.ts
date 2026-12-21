@@ -62,3 +62,18 @@ export async function disablePush(): Promise<string> {
     await sub.unsubscribe()
   }
 }
+
+/**
+ * Run on every sign-in: if this browser has a push subscription the signed-in account can't see
+ * (RLS), it belongs to another account – drop it. Only acts on a successful, empty lookup.
+ */
+export async function dropForeignSubscription() {
+  try {
+    const sub = await currentSubscription()
+    if (!sub) return
+    const { data, error } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
+    if (!error && !data) await sub.unsubscribe()
+  } catch {
+    /* offline or push unavailable: checked again on the next sign-in/start */
+  }
+}
