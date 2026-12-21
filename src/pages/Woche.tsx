@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
+import WeekReviewCard from '../components/WeekReviewCard'
 import { useRunner } from '../hooks/useRunner'
 import { useTags } from '../hooks/useTags'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
@@ -9,7 +10,7 @@ import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
-import type { Goal, Task } from '../types'
+import type { Goal, Task, WeekReview } from '../types'
 
 export default function Woche() {
   const today = berlinToday()
@@ -17,6 +18,7 @@ export default function Woche() {
   const [week, setWeek] = useState(thisWeek)
   const [tasks, setTasks] = useState<Task[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
+  const [reviews, setReviews] = useState<WeekReview[]>([])
   const [text, setText] = useState('')
   const [goalId, setGoalId] = useState('')
   // ids of carried-over tasks the user un-ticked (default: all selected)
@@ -25,7 +27,8 @@ export default function Woche() {
   const load = useCallback(async () => {
     await ensureRecurring(today)
     const months = [monthStart(week), monthStart(addDays(week, 6))]
-    const [t, g] = await Promise.all([
+    const reviewWeeks = [addDays(week, -7), week]
+    const [t, g, r] = await Promise.all([
       cachedRows<Task>(
         `woche:${week}`,
         'tasks',
@@ -45,12 +48,19 @@ export default function Woche() {
         supabase.from('goals').select('*').in('month', months).neq('status', 'dropped').order('created_at'),
         (r) => months.includes(r.month) && r.status !== 'dropped',
       ),
+      cachedRows<WeekReview>(
+        `woche:reviews:${week}`,
+        'week_reviews',
+        supabase.from('week_reviews').select('*').in('week', reviewWeeks),
+        (r) => reviewWeeks.includes(r.week),
+      ),
     ])
-    if (!t.error && !g.error) {
-      setTasks(t.data)
-      setGoals(g.data)
-    }
-    return t.error ? t : g
+    const failed = [t, g, r].find((x) => x.error)
+    if (failed) return failed
+    setTasks(t.data)
+    setGoals(g.data)
+    setReviews(r.data)
+    return { error: null }
   }, [week, today])
   const { busy, error, run, reload } = useRunner(load)
   const { tags } = useTags()
@@ -94,6 +104,9 @@ export default function Woche() {
   ].filter((g) => g.tasks.length > 0)
 
   const btn = 'text-sm text-blue-600 dark:text-blue-400 disabled:opacity-50'
+  const review = reviews.find((r) => r.week === week)
+  const lastFocus = reviews.find((r) => r.week === addDays(week, -7))?.next_focus
+  const isSunday = today === addDays(week, 6)
 
   return (
     <div className="flex flex-col gap-6">
@@ -116,6 +129,11 @@ export default function Woche() {
         </div>
       </PeriodNav>
       <ErrorBox error={error} />
+      {lastFocus && (
+        <p className="rounded-md bg-blue-50 p-3 text-sm dark:bg-blue-950">
+          <strong>Dein Fokus für diese Woche:</strong> {lastFocus}
+        </p>
+      )}
 
       {carry.length > 0 && (
         <section className="rounded-md border border-amber-300 p-3 dark:border-amber-800">
@@ -181,6 +199,15 @@ export default function Woche() {
           />
         </section>
       ))}
+
+      <WeekReviewCard
+        key={`${week}:${review?.id ?? 'new'}`}
+        week={week}
+        tasks={tasks.filter((t) => t.planned_week === week)}
+        review={review}
+        open={isSunday && !review}
+        run={run}
+      />
 
       <form
         className="flex flex-col gap-2"

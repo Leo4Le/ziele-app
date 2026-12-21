@@ -29,7 +29,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Top 3 des Tages
 - [x] Rückgängig beim Löschen
 - [x] Deadline-Countdown
-- [ ] Wochen-Review am Sonntag
+- [x] Wochen-Review am Sonntag
 - [ ] Prognose für Monatsziele
 - [ ] Unteraufgaben
 - [ ] Notizen pro Aufgabe
@@ -89,3 +89,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Verschieben kopiert jetzt auch Kategorien, Notizen, Checkliste und Zeitschätzung; `recurring_id` bleibt beim Original.
 - 2026-12-21: Erster Durchlauf mit dem Test-Konto im Browser (Heute, Woche, Monat, Statistik, Rückblick, Einstellungen): alles funktioniert. Behoben: „1 Tage“, Jahres-Heatmap scrollt jetzt zu den letzten Wochen, Fehlergrenze pro Seite (ein Fehler macht nicht mehr die ganze App weiß).
 - 2026-12-21: Deadline wird im Aufgaben-Dialog gesetzt (Datum + Uhrzeit, Gerätezeitzone). Countdown nur an offenen Aufgaben: „noch 3 T“, „noch 1 T 3 h“, „noch 8 h“, „überfällig“; unter 24 h gelb, überfällig rot (Text trägt die Info, Farbe verstärkt).
+- 2026-12-21: Wochen-Review als aufklappbare Karte in der Woche (sonntags automatisch offen, solange noch kein Review gespeichert ist): Zahlen der Woche + „Lief gut“, „Besser machen“, „Fokus nächste Woche“. Der Fokus erscheint oben in der Folgewoche.

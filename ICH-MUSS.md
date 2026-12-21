@@ -109,3 +109,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. Bei einer Aufgabe **…** → **Deadline** auf heute Abend setzen → **Speichern**. Unter dem Titel steht „⏰ noch … h“ in Gelb.
 2. Eine Deadline in der Vergangenheit setzen → rotes „überfällig“.
+
+## 17. Wochen-Review testen *(nach dem nächsten Deployment, am besten am Sonntag)*
+
+1. **Woche** öffnen → **Wochen-Review** aufklappen (sonntags ist es schon offen) → Felder ausfüllen → **Review speichern**.
+2. Mit **›** in die nächste Woche: oben steht „Dein Fokus für diese Woche: …“.
