@@ -16,6 +16,7 @@ import Monat from './pages/Monat'
 const Statistik = lazy(() => import('./pages/Statistik'))
 const Rueckblick = lazy(() => import('./pages/Rueckblick'))
 const Einstellungen = lazy(() => import('./pages/Einstellungen'))
+const Suche = lazy(() => import('./pages/Suche'))
 
 export default function App() {
   // undefined = still checking the stored session
@@ -44,6 +45,9 @@ export default function App() {
             <SyncBanner />
             <UndoToast />
             <div className="flex items-center justify-end gap-2">
+              <Link to="/suche" aria-label="Suche" title="Suche (/)" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
+                🔍
+              </Link>
               <ThemeToggle />
               <Link to="/einstellungen" aria-label="Einstellungen" title="Einstellungen" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
                 ⚙
@@ -71,6 +75,7 @@ export default function App() {
                   <Route path="/statistik" element={<Statistik />} />
                   <Route path="/rueckblick" element={<Rueckblick />} />
                   <Route path="/einstellungen" element={<Einstellungen />} />
+                  <Route path="/suche" element={<Suche />} />
                   <Route path="*" element={<Navigate to="/heute" replace />} />
                 </Routes>
               </Suspense>
