@@ -37,7 +37,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Suche
 - [x] Tastenkürzel am PC
 - [x] Wischgesten am Handy
-- [ ] Konfetti beim Abhaken
+- [x] Konfetti beim Abhaken
 - [ ] Erfolge/Abzeichen
 - [ ] Pomodoro-Timer
 - [ ] Kalenderansicht
@@ -94,3 +94,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Zeitschätzung in Minuten (1–1440) im Aufgaben-Dialog, „~1 h 30 min“ in der Liste, Summe der offenen Aufgaben oben in Heute. Notizen: Textfeld im Dialog, erste Zeile als Vorschau.
 - 2026-12-21: Suche (🔍 oben rechts) durchsucht Titel und Notizen von Aufgaben sowie Monatsziele serverseitig (ILIKE, max. 50/20 Treffer), braucht Netz. Sonderzeichen der PostgREST-Filtersyntax werden aus der Eingabe entfernt (`lib/search.ts`, getestet).
 - 2026-12-21: Wischgesten: in allen Aufgabenlisten nach rechts = abhaken/zurücknehmen, nach links = löschen (mit Rückgängig). Schwelle 80 px, senkrechte Bewegungen bleiben Scrollen. Maus/Tastatur nutzen weiter die Knöpfe.
+- 2026-12-21: Konfetti ohne Bibliothek (`lib/confetti.ts`, ~40 Zeilen Canvas), kleiner Ausbruch an der Checkbox bzw. Zeile bei jedem Abhaken; bei „Bewegung reduzieren“ aus.

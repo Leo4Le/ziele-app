@@ -3,6 +3,7 @@ import type { Tag, Task } from '../types'
 import { countdown, duration } from '../lib/dates'
 import TagChips from './TagChips'
 import { useSwipe } from '../hooks/useSwipe'
+import { confetti } from '../lib/confetti'
 
 export function ErrorBox({ error }: { error: string }) {
   if (!error) return null
@@ -23,17 +24,25 @@ export default function TaskList(props: {
   tags?: Tag[]
   onOpen?: (t: Task) => void
 }) {
+  // Confetti when something gets done, from where it happened.
+  const toggle = (t: Task, el: Element) => {
+    if (t.status !== 'done') {
+      const r = el.getBoundingClientRect()
+      confetti({ x: r.left + 12, y: r.top + r.height / 2 })
+    }
+    props.onToggle(t)
+  }
   if (props.tasks.length === 0) return props.empty ? <p className="text-gray-500">{props.empty}</p> : null
   return (
     <ul className="flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
       {props.tasks.map((t) => (
-        <Row key={t.id} onRight={() => !props.busy && props.onToggle(t)} onLeft={() => !props.busy && props.onRemove(t)}>
+        <Row key={t.id} onRight={(el) => !props.busy && toggle(t, el)} onLeft={() => !props.busy && props.onRemove(t)}>
           <input
             type="checkbox"
             id={`t-${t.id}`}
             checked={t.status === 'done'}
             disabled={props.busy}
-            onChange={() => props.onToggle(t)}
+            onChange={(e) => toggle(t, e.currentTarget)}
             aria-label={t.title} // the label also holds chips; the name should be just the title
             className="check-pop size-5 accent-blue-600"
           />
@@ -97,7 +106,7 @@ function Countdown({ deadline }: { deadline: string }) {
 }
 
 /** Task row: swipe right = done/undone, swipe left = delete (with undo). */
-function Row({ children, onRight, onLeft }: { children: ReactNode; onRight: () => void; onLeft: () => void }) {
+function Row({ children, onRight, onLeft }: { children: ReactNode; onRight: (el: Element) => void; onLeft: () => void }) {
   const swipe = useSwipe(onRight, onLeft)
   return (
     <li {...swipe} className="flex touch-pan-y items-center gap-3 bg-white py-2 dark:bg-gray-950">

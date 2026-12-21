@@ -6,7 +6,7 @@ const THRESHOLD = 80 // px a finger must travel before the action fires
  * Horizontal swipe on touch screens: the element follows the finger; releasing past the threshold
  * calls onRight / onLeft. Mostly-vertical moves are left to scrolling. Mouse/keyboard keep the buttons.
  */
-export function useSwipe(onRight: () => void, onLeft: () => void) {
+export function useSwipe(onRight: (el: HTMLElement) => void, onLeft: () => void) {
   const start = useRef<{ x: number; y: number } | null>(null)
   const dx = useRef(0)
 
@@ -33,7 +33,7 @@ export function useSwipe(onRight: () => void, onLeft: () => void) {
     onTouchEnd: (e: TouchEvent<HTMLElement>) => {
       const x = dx.current
       reset(e.currentTarget)
-      if (x > THRESHOLD) onRight()
+      if (x > THRESHOLD) onRight(e.currentTarget)
       else if (x < -THRESHOLD) onLeft()
     },
   }
