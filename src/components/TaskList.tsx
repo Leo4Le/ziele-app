@@ -39,6 +39,12 @@ export default function TaskList(props: {
             <span className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>{t.title}</span>
             {props.tags && <TagChips ids={t.tag_ids ?? []} tags={props.tags} />}
             {t.deadline && t.status === 'open' && <Countdown deadline={t.deadline} />}
+            {t.notes && (
+              <span className="truncate text-xs text-gray-500" title={t.notes}>
+                <span aria-hidden="true">📝 </span>
+                {t.notes}
+              </span>
+            )}
             {t.checklist?.length > 0 && (
               <span className="text-xs text-gray-500">
                 ☑ {t.checklist.filter((c) => c.done).length}/{t.checklist.length}

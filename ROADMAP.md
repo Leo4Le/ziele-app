@@ -32,7 +32,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Wochen-Review am Sonntag
 - [x] Prognose für Monatsziele
 - [x] Unteraufgaben
-- [ ] Notizen pro Aufgabe
+- [x] Notizen pro Aufgabe
 - [ ] Zeitschätzung
 - [ ] Suche
 - [ ] Tastenkürzel am PC
