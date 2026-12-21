@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { updateTaskOp } from '../lib/tasks'
 import type { Op } from '../hooks/useRunner'
-import type { Tag, Task } from '../types'
+import type { ChecklistItem, Tag, Task } from '../types'
 
 /** Modal to edit one task's details. Saves all changes at once on "Speichern". */
 export default function TaskDetail({
@@ -19,6 +19,8 @@ export default function TaskDetail({
   const [title, setTitle] = useState(task.title)
   const [tagIds, setTagIds] = useState(task.tag_ids ?? [])
   const [deadline, setDeadline] = useState(toLocalInput(task.deadline))
+  const [checklist, setChecklist] = useState<ChecklistItem[]>(task.checklist ?? [])
+  const [newItem, setNewItem] = useState('')
 
   useEffect(() => {
     ref.current?.showModal()
@@ -29,8 +31,15 @@ export default function TaskDetail({
     if (title.trim() && title.trim() !== task.title) values.title = title.trim()
     if (tagIds.join() !== (task.tag_ids ?? []).join()) values.tag_ids = tagIds
     if (deadline !== toLocalInput(task.deadline)) values.deadline = deadline ? new Date(deadline).toISOString() : null
+    if (JSON.stringify(checklist) !== JSON.stringify(task.checklist ?? [])) values.checklist = checklist
     if (Object.keys(values).length) void run(updateTaskOp(task.id, values))
     onClose()
+  }
+
+  function addItem() {
+    if (!newItem.trim()) return
+    setChecklist([...checklist, { id: crypto.randomUUID(), title: newItem.trim(), done: false }])
+    setNewItem('')
   }
 
   const toggleTag = (id: string) => setTagIds(tagIds.includes(id) ? tagIds.filter((x) => x !== id) : [...tagIds, id])
@@ -78,6 +87,53 @@ export default function TaskDetail({
             )}
           </span>
         </label>
+
+        <fieldset className="flex flex-col gap-1 text-sm">
+          <legend className="mb-1">Unteraufgaben</legend>
+          <ul className="flex flex-col gap-1">
+            {checklist.map((item) => (
+              <li key={item.id} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id={`c-${item.id}`}
+                  checked={item.done}
+                  onChange={() => setChecklist(checklist.map((c) => (c.id === item.id ? { ...c, done: !c.done } : c)))}
+                  className="size-4 accent-blue-600"
+                />
+                <label htmlFor={`c-${item.id}`} className={`flex-1 text-base ${item.done ? 'text-gray-400 line-through' : ''}`}>
+                  {item.title}
+                </label>
+                <button
+                  type="button"
+                  aria-label={`${item.title} entfernen`}
+                  onClick={() => setChecklist(checklist.filter((c) => c.id !== item.id))}
+                  className="px-2 text-gray-400"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+          <span className="flex gap-2">
+            <input
+              value={newItem}
+              onChange={(e) => setNewItem(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter adds the item instead of submitting (= closing) the dialog
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  addItem()
+                }
+              }}
+              placeholder="Unteraufgabe hinzufügen"
+              aria-label="Unteraufgabe hinzufügen"
+              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-1.5 text-base dark:border-gray-700"
+            />
+            <button type="button" onClick={addItem} className="text-blue-600 dark:text-blue-400">
+              +
+            </button>
+          </span>
+        </fieldset>
 
         <fieldset className="flex flex-col gap-1 text-sm">
           <legend className="mb-1">Kategorien</legend>

@@ -119,3 +119,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. **Monat** öffnen: Unter dem Balken eines Ziels mit Wochenaufgaben steht „Auf Kurs / Vor dem Plan / Hinter dem Plan · Prognose: x von y bis Monatsende“.
 2. Der graue Strich im Balken zeigt, wie viel vom Monat schon vorbei ist.
+
+## 19. Unteraufgaben testen *(nach dem nächsten Deployment)*
+
+1. Bei einer Aufgabe **…** → unter **Unteraufgaben** zwei Punkte eintippen (Enter fügt hinzu) → einen abhaken → **Speichern**.
+2. In der Liste steht „☑ 1/2“.

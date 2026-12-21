@@ -31,7 +31,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Deadline-Countdown
 - [x] Wochen-Review am Sonntag
 - [x] Prognose für Monatsziele
-- [ ] Unteraufgaben
+- [x] Unteraufgaben
 - [ ] Notizen pro Aufgabe
 - [ ] Zeitschätzung
 - [ ] Suche
