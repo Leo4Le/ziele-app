@@ -14,6 +14,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate', // new deploys replace the cached app on next start
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
+      // push + notificationclick handlers live in public/push-sw.js
+      workbox: { importScripts: ['push-sw.js'] },
       manifest: {
         name: 'Ziele',
         short_name: 'Ziele',

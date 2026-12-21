@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import RecurringManager from '../components/RecurringManager'
 import TagManager from '../components/TagManager'
 import { ErrorBox } from '../components/TaskList'
@@ -97,6 +98,9 @@ export default function Einstellungen() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Einstellungen</h1>
+      <Link to="/benachrichtigungen" className="-mt-3 text-blue-600 dark:text-blue-400">
+        🔔 Benachrichtigungen einrichten →
+      </Link>
       <TagManager />
       <RecurringManager />
       <section className="flex flex-col gap-2">

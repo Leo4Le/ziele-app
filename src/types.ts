@@ -70,3 +70,20 @@ export interface WeekReview {
   improve: string | null
   next_focus: string | null
 }
+
+// Migration 002
+export interface NotificationSettings {
+  id: string
+  timezone: string
+  morning_enabled: boolean
+  morning_time: string // 'HH:MM:SS'
+  evening_enabled: boolean
+  evening_time: string
+  deadline_enabled: boolean
+  deadline_hours_before: number
+  sunday_review_enabled: boolean
+  sunday_review_time: string
+  monthly_recap_enabled: boolean
+  streak_warning_enabled: boolean
+  streak_warning_time: string
+}

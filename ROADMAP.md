@@ -46,9 +46,9 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 
 ## Zum Schluss
 
-- [ ] Push-Benachrichtigungen: Einstellungsseite
-- [ ] Push-Benachrichtigungen: Web Push im Frontend (Service Worker, Abo speichern)
-- [ ] Push-Benachrichtigungen: Supabase Edge Function + Zeitplan (Morgen-Übersicht, Abend-Erinnerung, Deadline, Sonntags-Review, Monats-Recap, Streak-Warnung)
+- [x] Push-Benachrichtigungen: Einstellungsseite
+- [x] Push-Benachrichtigungen: Web Push im Frontend (Service Worker, Abo speichern)
+- [x] Push-Benachrichtigungen: Supabase Edge Function + Zeitplan (Morgen-Übersicht, Abend-Erinnerung, Deadline, Sonntags-Review, Monats-Recap, Streak-Warnung)
 
 ## Entscheidungen
 
@@ -101,3 +101,6 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Aufschiebe-Index = Verschiebungen pro Aufgabe im Zeitraum (über die moved_to_id-Ketten; Kette endet an einer nicht verschobenen Aufgabe oder verlässt den Zeitraum). Quote pro Kategorie zählt eine Aufgabe in jeder ihrer Kategorien.
 - 2026-12-21: Export: JSON-Backup (Version 2, alle 5 Tabellen) und Aufgaben als CSV (Semikolon, UTF-8 mit BOM für Excel). Import: JSON-Backup oder CSV (Pflichtspalten title + planned_date bzw. planned_week). Nur bekannte Spalten wohlgeformter Zeilen, nie user_id; vorhandene ids werden übersprungen (doppelter Import ist harmlos). CSV-Spalten goal/tags werden beim Import ignoriert.
 - 2026-12-21: Sicherheitsbefund CSV-Formel-Injection: Zellen, die mit = + - @ (oder Tab/CR) beginnen, bekommen beim Export ein ' vorangestellt; der Import entfernt es wieder (getestet).
+- 2026-12-21: Push: pg_cron ruft alle 5 Minuten die Edge Function `send-push` auf (Geheimnis aus dem Supabase Vault im Header `x-cron-secret`, Funktion ohne JWT-Prüfung). Die Funktion entscheidet pro Nutzer in seiner Zeitzone, was fällig ist (`due.ts`): jede Art höchstens einmal (Schlüssel in `push_log`), nur innerhalb einer Stunde nach der eingestellten Zeit, Deadline-Erinnerung je Aufgabe+Deadline einmal. Abgelaufene Abos (404/410) werden gelöscht.
+- 2026-12-21: VAPID-Schlüssel und Cron-Geheimnis wurden lokal erzeugt und liegen nur in `.env.local` bzw. `supabase/functions/send-push/.env` (beide gitignored). VAPID_SUBJECT = App-URL statt E-Mail-Adresse.
+- 2026-12-21: Einstellungen für Push unter ⚙ → Benachrichtigungen; ohne gespeicherte Einstellungen gelten die Standardwerte (alles an, 7:30 / 20:00 / So 18:00 / 21:00 / 2 h vor Deadline).

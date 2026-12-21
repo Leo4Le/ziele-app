@@ -156,3 +156,39 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. ⚙ → **Backup herunterladen (JSON)** und **Aufgaben als CSV**: beide Dateien öffnen sich bzw. landen im Download-Ordner. Die CSV in Excel/Numbers öffnen – Umlaute korrekt?
 2. Die JSON-Datei gleich wieder unter **Importieren** auswählen: Meldung „Nichts Neues zu importieren“ (nichts wird doppelt angelegt).
+
+## 26. Push-Benachrichtigungen einrichten *(einmalig, ca. 15 Minuten – WICHTIG: blockiert das Hochladen)*
+
+Solange Schritt A nicht erledigt ist, pushe ich nichts. Die Werte, die du brauchst, stehen schon in Dateien auf deinem PC (nicht im Repo).
+
+**A. Migration 002 ausführen** *(Supabase)*
+1. Datei `supabase/migrations/002_push.sql` öffnen → alles kopieren.
+2. Supabase → **SQL Editor** → **New query** → einfügen → **Run** („Success“).
+3. Schreib mir „Migration 002 ausgeführt“ – ab dann kann ich wieder pushen. Die restlichen Schritte kannst du danach in Ruhe machen.
+
+**B. Öffentlichen Push-Schlüssel in GitHub eintragen** *(Browser)*
+1. Öffne die Datei `.env.local` und kopiere den Wert hinter `VITE_VAPID_PUBLIC_KEY=` (lange Zeichenkette, ohne `=` davor).
+2. https://github.com/Leo4Le/ziele-app/settings/secrets/actions → **New repository secret** → Name `VITE_VAPID_PUBLIC_KEY`, Wert einfügen → **Add secret**.
+
+**C. Edge Function hochladen** *(hier im Chat, jeweils mit `!` davor)*
+1. `! npx supabase login` → im Browser bei Supabase anmelden und bestätigen.
+2. `! npx supabase secrets set --project-ref aauegkkpuledoqmjyzoq --env-file supabase/functions/send-push/.env`
+   (lädt VAPID-Schlüssel und Cron-Geheimnis hoch; die Datei liegt nur auf deinem PC)
+3. `! npx supabase functions deploy send-push --project-ref aauegkkpuledoqmjyzoq --no-verify-jwt`
+   (`--no-verify-jwt`, weil der Zeitplan ohne Login aufruft; die Funktion prüft stattdessen das Cron-Geheimnis)
+
+**D. Cron-Geheimnis im Supabase-Tresor ablegen** *(Supabase SQL Editor)*
+1. In `.env.local` den Wert hinter `CRON_SECRET=` kopieren.
+2. SQL Editor → **New query** → folgendes einfügen, `HIER_EINFÜGEN` durch den Wert ersetzen → **Run**:
+   ```sql
+   select vault.create_secret('HIER_EINFÜGEN', 'push_cron_secret');
+   ```
+
+**E. Zeitplan starten** *(Supabase SQL Editor)*
+1. Datei `supabase/migrations/003_push_cron.sql` kopieren → **New query** → einfügen → **Run**.
+
+**F. Am Handy einschalten** *(nach dem nächsten Deployment)*
+1. iPhone: Die App muss vom Home-Bildschirm geöffnet werden (installierte App), sonst gibt es kein Push. Android: geht auch im Browser.
+2. ⚙ → **🔔 Benachrichtigungen einrichten** → **Auf diesem Gerät einschalten** → Erlauben.
+3. Zeiten nach Wunsch anpassen → **Einstellungen speichern**.
+4. Schreib mir „Push eingerichtet“ – dann löse ich zum Test einen Lauf aus und prüfe, ob alles ankommt.

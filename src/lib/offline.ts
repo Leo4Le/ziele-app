@@ -3,7 +3,7 @@
 // at replay time), fine for one user on two devices; upgrade to per-row updated_at checks if edits collide.
 import { supabase } from './supabase'
 
-type Table = 'tasks' | 'goals' | 'tags' | 'recurring_tasks' | 'week_reviews'
+type Table = 'tasks' | 'goals' | 'tags' | 'recurring_tasks' | 'week_reviews' | 'notification_settings' | 'push_subscriptions'
 type Values = Record<string, unknown>
 export type Write =
   | { table: Table; kind: 'insert'; rows: Values[] }
@@ -121,6 +121,8 @@ const DEFAULTS: Record<Table, Values> = {
   tags: { color: '#2563eb' },
   recurring_tasks: { level: 'day', weekdays: [], goal_id: null, tag_ids: [], active: true },
   week_reviews: { went_well: null, improve: null, next_focus: null },
+  notification_settings: {},
+  push_subscriptions: {},
 }
 
 /** Rows as they will look once the queued writes for `table` are applied. Pure. */
