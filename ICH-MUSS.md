@@ -97,7 +97,7 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 1. In **Heute** eine Aufgabe mit **×** löschen: Unten erscheint „„…“ gelöscht – Rückgängig“.
 2. Innerhalb von 6 Sekunden **Rückgängig** tippen: Die Aufgabe ist wieder da (auch abgehakt/Stern bleiben erhalten).
 
-## 15. GitHub-Anmeldung erneuern *(Terminal, blockiert das Hochladen)*
+## 15. ~~GitHub-Anmeldung erneuern~~ – erledigt am 21.12.
 
 Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeldung ist abgelaufen.
 
