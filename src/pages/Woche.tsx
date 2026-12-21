@@ -221,6 +221,7 @@ export default function Woche() {
         </label>
         <textarea
           id="week-quick"
+          data-shortcut="new"
           rows={3}
           value={text}
           onChange={(e) => setText(e.target.value)}

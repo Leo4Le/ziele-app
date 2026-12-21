@@ -183,6 +183,7 @@ export default function Monat() {
         </label>
         <input
           id="goal"
+          data-shortcut="new"
           placeholder="Neues Monatsziel"
           value={title}
           onChange={(e) => setTitle(e.target.value)}

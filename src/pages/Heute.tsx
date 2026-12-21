@@ -180,6 +180,7 @@ export default function Heute() {
         </label>
         <textarea
           id="quick"
+          data-shortcut="new"
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}

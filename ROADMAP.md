@@ -35,7 +35,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Notizen pro Aufgabe
 - [x] Zeitschätzung
 - [x] Suche
-- [ ] Tastenkürzel am PC
+- [x] Tastenkürzel am PC
 - [ ] Wischgesten am Handy
 - [ ] Konfetti beim Abhaken
 - [ ] Erfolge/Abzeichen
