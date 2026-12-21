@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Tag, Task } from '../types'
-import { countdown } from '../lib/dates'
+import { countdown, duration } from '../lib/dates'
 import TagChips from './TagChips'
 
 export function ErrorBox({ error }: { error: string }) {
@@ -33,12 +33,14 @@ export default function TaskList(props: {
             checked={t.status === 'done'}
             disabled={props.busy}
             onChange={() => props.onToggle(t)}
+            aria-label={t.title} // the label also holds chips; the name should be just the title
             className="check-pop size-5 accent-blue-600"
           />
           <label htmlFor={`t-${t.id}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>{t.title}</span>
             {props.tags && <TagChips ids={t.tag_ids ?? []} tags={props.tags} />}
             {t.deadline && t.status === 'open' && <Countdown deadline={t.deadline} />}
+            {t.estimate_minutes && <span className="text-xs text-gray-500">~{duration(t.estimate_minutes)}</span>}
             {t.notes && (
               <span className="truncate text-xs text-gray-500" title={t.notes}>
                 <span aria-hidden="true">📝 </span>

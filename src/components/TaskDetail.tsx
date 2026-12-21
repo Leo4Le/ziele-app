@@ -20,6 +20,7 @@ export default function TaskDetail({
   const [tagIds, setTagIds] = useState(task.tag_ids ?? [])
   const [deadline, setDeadline] = useState(toLocalInput(task.deadline))
   const [notes, setNotes] = useState(task.notes ?? '')
+  const [estimate, setEstimate] = useState(task.estimate_minutes ? String(task.estimate_minutes) : '')
   const [checklist, setChecklist] = useState<ChecklistItem[]>(task.checklist ?? [])
   const [newItem, setNewItem] = useState('')
 
@@ -33,6 +34,8 @@ export default function TaskDetail({
     if (tagIds.join() !== (task.tag_ids ?? []).join()) values.tag_ids = tagIds
     if (deadline !== toLocalInput(task.deadline)) values.deadline = deadline ? new Date(deadline).toISOString() : null
     if (notes.trim() !== (task.notes ?? '')) values.notes = notes.trim() || null
+    const minutes = Math.round(Number(estimate)) || null // empty, 0 or invalid = no estimate
+    if (minutes !== task.estimate_minutes && (minutes === null || (minutes > 0 && minutes <= 1440))) values.estimate_minutes = minutes
     if (JSON.stringify(checklist) !== JSON.stringify(task.checklist ?? [])) values.checklist = checklist
     if (Object.keys(values).length) void run(updateTaskOp(task.id, values))
     onClose()
@@ -88,6 +91,20 @@ export default function TaskDetail({
               </button>
             )}
           </span>
+        </label>
+
+        <label className="flex flex-col gap-1 text-sm">
+          Zeitschätzung (Minuten)
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={1440}
+            value={estimate}
+            onChange={(e) => setEstimate(e.target.value)}
+            placeholder="z. B. 30"
+            className="w-32 rounded-md border border-gray-300 bg-transparent px-3 py-2 text-base dark:border-gray-700"
+          />
         </label>
 
         <label className="flex flex-col gap-1 text-sm">

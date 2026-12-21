@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, berlinToday, countdown, isoWeek, monday, monthStart } from './dates'
+import { addDays, addMonths, berlinToday, countdown, duration, isoWeek, monday, monthStart } from './dates'
 
 describe('week and month helpers', () => {
   it('monday returns the Monday of the ISO week', () => {
@@ -55,4 +55,13 @@ describe('countdown', () => {
   ] as const)('%s', (deadline, expected) => {
     expect(countdown(deadline, now)).toEqual(expected)
   })
+})
+
+describe('duration', () => {
+  it.each([
+    [25, '25 min'],
+    [60, '1 h'],
+    [90, '1 h 30 min'],
+    [150, '2 h 30 min'],
+  ])('%i → %s', (m, s) => expect(duration(m)).toBe(s))
 })

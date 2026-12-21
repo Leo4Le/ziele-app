@@ -33,7 +33,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Prognose für Monatsziele
 - [x] Unteraufgaben
 - [x] Notizen pro Aufgabe
-- [ ] Zeitschätzung
+- [x] Zeitschätzung
 - [ ] Suche
 - [ ] Tastenkürzel am PC
 - [ ] Wischgesten am Handy
@@ -91,3 +91,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Deadline wird im Aufgaben-Dialog gesetzt (Datum + Uhrzeit, Gerätezeitzone). Countdown nur an offenen Aufgaben: „noch 3 T“, „noch 1 T 3 h“, „noch 8 h“, „überfällig“; unter 24 h gelb, überfällig rot (Text trägt die Info, Farbe verstärkt).
 - 2026-12-21: Wochen-Review als aufklappbare Karte in der Woche (sonntags automatisch offen, solange noch kein Review gespeichert ist): Zahlen der Woche + „Lief gut“, „Besser machen“, „Fokus nächste Woche“. Der Fokus erscheint oben in der Folgewoche.
 - 2026-12-21: Prognose nur für offene Ziele im laufenden Monat: Fortschritt vs. vergangener Monatsanteil (±10 Prozentpunkte = „Auf Kurs“), Hochrechnung der erledigten Wochenaufgaben bis Monatsende im bisherigen Tempo. Strich im Balken zeigt, wo man bei gleichmäßigem Tempo stünde.
+- 2026-12-21: Zeitschätzung in Minuten (1–1440) im Aufgaben-Dialog, „~1 h 30 min“ in der Liste, Summe der offenen Aufgaben oben in Heute. Notizen: Textfeld im Dialog, erste Zeile als Vorschau.

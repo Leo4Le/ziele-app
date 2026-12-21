@@ -82,3 +82,10 @@ export function countdown(deadline: string, now = new Date()) {
   const label = d >= 2 ? `noch ${d} T` : d === 1 ? `noch 1 T${h ? ` ${h} h` : ''}` : h ? `noch ${h} h` : `noch ${minutes} min`
   return { label, level: minutes < 1440 ? ('soon' as const) : ('normal' as const) }
 }
+
+/** 90 → "1 h 30 min" */
+export function duration(minutes: number) {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`
+}

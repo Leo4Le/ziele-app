@@ -4,7 +4,7 @@ import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
-import { addDays, berlinToday, monday, monthStart, shortDate } from '../lib/dates'
+import { addDays, berlinToday, duration, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
@@ -85,6 +85,7 @@ export default function Heute() {
     .filter((t) => t.planned_date === today && visible(t))
     .sort((a, b) => Number(b.priority === 1) - Number(a.priority === 1))
   const topCount = todays.filter((t) => t.priority === 1).length
+  const openMinutes = todays.filter((t) => t.status === 'open').reduce((sum, t) => sum + (t.estimate_minutes ?? 0), 0)
   const tomorrows = tasks.filter((t) => t.planned_date === tomorrow && visible(t))
 
   function addLines() {
@@ -108,6 +109,9 @@ export default function Heute() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Heute</h1>
       <RecapHint />
+      {openMinutes > 0 && (
+        <p className="-mt-4 text-sm text-gray-500">Geschätzt noch {duration(openMinutes)} für heute</p>
+      )}
       <ErrorBox error={error} />
 
       {overdue.length > 0 && (

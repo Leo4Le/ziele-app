@@ -124,3 +124,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. Bei einer Aufgabe **…** → unter **Unteraufgaben** zwei Punkte eintippen (Enter fügt hinzu) → einen abhaken → **Speichern**.
 2. In der Liste steht „☑ 1/2“.
+
+## 20. Notizen und Zeitschätzung testen *(nach dem nächsten Deployment)*
+
+1. Bei einer Aufgabe **…** → **Zeitschätzung** z. B. 45, **Notizen** etwas eintippen → **Speichern**.
+2. Unter dem Titel stehen „~45 min“ und „📝 …“; oben in Heute „Geschätzt noch … für heute“.
