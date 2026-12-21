@@ -150,26 +150,36 @@ Aufgemacht als Abfolge von Karten zum Durchwischen (ähnlich „Wrapped“), auf
 
 ---
 
-## Projektstruktur (Vorschlag)
+## Projektstruktur
 
 ```
 src/
-  components/      Wiederverwendbare UI-Teile
-  pages/           Heute, Woche, Monat, Statistik, Rueckblick, Login
+  components/      UI-Teile (TaskList, TaskDetail-Dialog, Heatmap, RecapCards, PomodoroBar …)
+  pages/           Heute, Woche, Monat, Statistik, Rueckblick, Kalender, Suche, Einstellungen, Login
   lib/
-    supabase.ts    Supabase-Client
-    dates.ts       Wochen-/Monatsberechnung, Zeitzone
-    stats.ts       Alle Statistik- und Recap-Berechnungen (reine Funktionen)
-    stopwords.ts   Deutsche Stoppwortliste
-  hooks/           Datenabfragen (useTasks, useGoals …)
-  types.ts         TypeScript-Typen für Goal, Task
+    supabase.ts    Supabase-Client, fetchAll (über das 1000-Zeilen-Limit)
+    offline.ts     Lese-Cache + Schreib-Warteschlange; ALLE Schreibzugriffe über write()
+    tasks.ts       Gemeinsame Aufgaben-Ops (abhaken, verschieben, löschen mit Rückgängig …)
+    dates.ts       Datum als 'YYYY-MM-DD', Europe/Berlin, Wochen/Monate, Countdown
+    stats.ts       Statistik (reine Funktionen)
+    recap.ts       Monats-Recap/Jahresrückblick, Wortzählung (stopwords.ts)
+    recurring.ts, achievements.ts, pomodoro.ts, backup.ts, search.ts   je eine Funktion/Feature, mit Tests
+  hooks/           useRunner (laden + schreiben + Fehler), useTags, useSwipe
+  types.ts         Typen für alle Tabellen
 supabase/
-  schema.sql       Tabellen, Indizes, RLS-Policies
+  schema.sql       Grundschema (Tabellen, Indizes, RLS)
+  migrations/      Nummerierte Erweiterungen (001_…sql); Claude führt sie nie selbst aus
 .github/workflows/
   deploy.yml       Build und Veröffentlichung auf GitHub Pages
+ROADMAP.md         Feature-Liste mit Haken + Entscheidungslog
+ICH-MUSS.md        Schritte, die nur der Besitzer machen kann (SQL, Secrets, Handy-Tests)
 ```
 
-`stats.ts` enthält **reine Funktionen** (Aufgabenliste rein, Kennzahlen raus) und bekommt Unit-Tests mit Vitest, weil sich dort am leichtesten Fehler einschleichen (Wochengrenzen, Zeitzonen, Quoten).
+Logik steht in **reinen Funktionen** in `src/lib/` und hat Vitest-Tests (`npm test`); Seiten rechnen nicht selbst. Prüfen vor jedem Commit: `npx tsc -b`, `npx oxlint`, `npm test`.
+
+Neue Spalten/Tabellen: als nummerierte Migration in `supabase/migrations/` schreiben, Typ in `types.ts` und Standardwerte in `offline.ts` (`DEFAULTS`) ergänzen; nicht pushen, bevor der Besitzer die Migration ausgeführt hat.
+
+Browser-Tests: Test-Konto steht in `.env.local` (`E2E_EMAIL`, `E2E_PASSWORD`, nie committen). Es sieht wegen RLS nur eigene Daten.
 
 ---
 
