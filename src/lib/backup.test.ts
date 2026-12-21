@@ -40,6 +40,19 @@ describe('CSV', () => {
   })
 })
 
+describe('CSV formula injection', () => {
+  it('prefixes cells that Excel would run as formulas and strips it on import', () => {
+    const csv = toCsv(['title', 'planned_date'], [
+      { title: '=HYPERLINK("x")', planned_date: '2026-12-21' },
+      { title: '+1', planned_date: '2026-12-21' },
+      { title: '-a', planned_date: '2026-12-21' },
+      { title: '@b', planned_date: '2026-12-21' },
+    ])
+    expect(parseCsv(csv).slice(1).map((r) => r[0])).toEqual(["'=HYPERLINK(\"x\")", "'+1", "'-a", "'@b"])
+    expect(csvToTasks(csv).rows.map((r) => r.title)).toEqual(['=HYPERLINK("x")', '+1', '-a', '@b'])
+  })
+})
+
 describe('prepareImport (JSON backup)', () => {
   const backup = {
     app: 'ziele',

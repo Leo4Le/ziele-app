@@ -5,8 +5,11 @@ import { monday } from './dates'
 
 // ---------- CSV ----------
 
+// Excel runs cells starting with = + - @ (or tab/CR) as formulas: prefix ' so they stay text.
+const FORMULA = /^[=+\-@\t\r]/
 const quote = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v)
+  const raw = v === null || v === undefined ? '' : String(v)
+  const s = typeof v === 'string' && FORMULA.test(v) ? `'${v}` : raw
   return /[;,"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
@@ -66,7 +69,8 @@ const isTimestamp = (s: string) => s !== '' && !Number.isNaN(Date.parse(s))
 /** CSV rows → new tasks (title + planned_date or a Monday in planned_week required). goal/tags columns are ignored. */
 export function csvToTasks(text: string) {
   const [header = [], ...lines] = parseCsv(text).filter((r) => r.some((f) => f.trim()))
-  const col = (r: string[], name: string) => (r[header.indexOf(name)] ?? '').trim()
+  // undo the export's anti-formula prefix
+  const col = (r: string[], name: string) => (r[header.indexOf(name)] ?? '').trim().replace(/^'(?=[=+\-@])/, '')
   const rows: (Partial<Task> & Pick<Task, 'title' | 'level'>)[] = []
   let skipped = 0
   for (const r of lines) {
