@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { byHour, byWeekday, completionRate, dailyDone, goalProgress, periodRange, periodTasks, streaks, weeklyRates } from './stats'
+import { byHour, byWeekday, completionRate, dailyDone, goalForecast, goalProgress, periodRange, periodTasks, streaks, weeklyRates } from './stats'
 
 const goal = (over: Partial<Goal> = {}): Goal =>
   ({ id: 'g1', status: 'open', ...over }) as Goal
@@ -127,5 +127,21 @@ describe('periodRange', () => {
     ['year', '2026-01-01', '2026-12-31'],
   ] as const)('%s', (kind, from, to) => {
     expect(periodRange(kind, today)).toEqual({ from, to })
+  })
+})
+
+describe('goalForecast', () => {
+  // December has 31 days; on the 16th, 16/31 ≈ 52 % of the month has passed.
+  it.each([
+    [{ done: 4, total: 6, percent: 67 }, 'ahead', 6],
+    [{ done: 3, total: 6, percent: 50 }, 'on-track', 6],
+    [{ done: 1, total: 6, percent: 17 }, 'behind', 2],
+  ] as const)('%o → %s', (progress, status, projected) => {
+    expect(goalForecast(progress, '2026-12-01', '2026-12-16')).toMatchObject({ status, projected, timePercent: 52 })
+  })
+
+  it('has no forecast without tasks or outside the month', () => {
+    expect(goalForecast({ done: 0, total: 0, percent: 0 }, '2026-12-01', '2026-12-16')).toBeNull()
+    expect(goalForecast({ done: 1, total: 2, percent: 50 }, '2026-11-01', '2026-12-16')).toBeNull()
   })
 })

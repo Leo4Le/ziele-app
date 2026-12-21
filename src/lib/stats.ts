@@ -107,3 +107,19 @@ export function periodRange(kind: PeriodKind, today: string) {
       return { from: `${today.slice(0, 4)}-01-01`, to: `${today.slice(0, 4)}-12-31` }
   }
 }
+
+/**
+ * Forecast for a goal of the running month: compares progress with the share of the month that has passed
+ * and projects the done count to month end at the current pace. null for past/future months or no tasks.
+ */
+export function goalForecast(p: { done: number; total: number; percent: number }, month: string, today: string) {
+  const end = monthEnd(month)
+  if (p.total === 0 || today < month || today > end) return null
+  const days = Number(end.slice(8))
+  const elapsed = Number(today.slice(8)) / days
+  const timePercent = Math.round(elapsed * 100)
+  const projected = Math.min(p.total, Math.round(p.done / elapsed))
+  // ±10 points around the time line counts as on track
+  const status = p.percent >= timePercent + 10 ? 'ahead' : p.percent >= timePercent - 10 ? 'on-track' : 'behind'
+  return { timePercent, projected, status: status as 'ahead' | 'on-track' | 'behind' }
+}

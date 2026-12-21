@@ -114,3 +114,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. **Woche** öffnen → **Wochen-Review** aufklappen (sonntags ist es schon offen) → Felder ausfüllen → **Review speichern**.
 2. Mit **›** in die nächste Woche: oben steht „Dein Fokus für diese Woche: …“.
+
+## 18. Prognose ansehen *(nach dem nächsten Deployment)*
+
+1. **Monat** öffnen: Unter dem Balken eines Ziels mit Wochenaufgaben steht „Auf Kurs / Vor dem Plan / Hinter dem Plan · Prognose: x von y bis Monatsende“.
+2. Der graue Strich im Balken zeigt, wie viel vom Monat schon vorbei ist.

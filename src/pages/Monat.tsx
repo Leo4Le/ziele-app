@@ -3,10 +3,17 @@ import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
-import { goalProgress } from '../lib/stats'
+import { goalForecast, goalProgress } from '../lib/stats'
 import { cachedRows, write } from '../lib/offline'
 import { supabase } from '../lib/supabase'
 import type { Goal, GoalStatus, Task } from '../types'
+
+const forecastText = { ahead: 'Vor dem Plan', 'on-track': 'Auf Kurs', behind: 'Hinter dem Plan' }
+const forecastStyle = {
+  ahead: 'text-green-700 dark:text-green-400',
+  'on-track': 'text-gray-600 dark:text-gray-400',
+  behind: 'text-amber-700 dark:text-amber-400',
+}
 
 export default function Monat() {
   const [month, setMonth] = useState(() => monthStart(berlinToday()))
@@ -85,6 +92,7 @@ export default function Monat() {
       <ul className="flex flex-col gap-4">
         {goals.map((g) => {
           const p = goalProgress(g, tasks)
+          const f = g.status === 'open' ? goalForecast(p, month, berlinToday()) : null
           const linked = tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved')
           return (
             <li key={g.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
@@ -105,10 +113,24 @@ export default function Monat() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={`Fortschritt ${g.title}`}
-                className="my-2 h-2 rounded-full bg-gray-200 dark:bg-gray-800"
+                className="relative my-2 h-2 rounded-full bg-gray-200 dark:bg-gray-800"
               >
                 <div className="h-2 rounded-full bg-blue-600" style={{ width: `${p.percent}%` }} />
+                {f && (
+                  // where progress "should" be if spread evenly over the month
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-1 h-4 w-0.5 bg-gray-500 dark:bg-gray-400"
+                    style={{ left: `${f.timePercent}%` }}
+                  />
+                )}
               </div>
+              {f && (
+                <p className={`mb-2 text-sm ${forecastStyle[f.status]}`}>
+                  {forecastText[f.status]} · Prognose: {f.projected} von {p.total} bis Monatsende ({f.timePercent} % des
+                  Monats vorbei)
+                </p>
+              )}
               <div className="flex flex-wrap gap-3">
                 {g.status === 'open' ? (
                   <>
