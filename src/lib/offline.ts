@@ -78,11 +78,14 @@ function send(w: Write): PromiseLike<Result> {
 /** Sends a write, or queues it when offline. Once something is queued, later writes queue too (keeps order). */
 export async function write(w: Write): Promise<Result> {
   // Signed out (or sign-out in progress): nothing may be sent or queued for anyone.
-  if (!currentOwner()) return { error: { message: 'Nicht angemeldet.' } }
+  const owner = currentOwner()
+  if (!owner) return { error: { message: 'Nicht angemeldet.' } }
   if (pending().length === 0) {
     const res = await send(w)
     if (!res.error || !isNetworkError(res.error)) return res
   }
+  // signed out (or switched account) while the request was running: don't queue it
+  if (currentOwner() !== owner) return { error: { message: 'Nicht angemeldet.' } }
   save(QUEUE, [...pending(), w])
   announce()
   return { error: null }
