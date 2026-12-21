@@ -1,6 +1,6 @@
 // Pure functions: tasks/goals in, numbers out. Tested in stats.test.ts.
 // Dates are 'YYYY-MM-DD' strings (Europe/Berlin), ranges inclusive.
-import type { Goal, Task } from '../types'
+import type { Goal, Tag, Task } from '../types'
 import { addDays, addMonths, berlinDateHour, monday, monthEnd, monthStart, weekdayIndex } from './dates'
 
 /** Progress of a monthly goal from its linked week tasks (moved ones live on as their copy). */
@@ -122,4 +122,25 @@ export function goalForecast(p: { done: number; total: number; percent: number }
   // ±10 points around the time line counts as on track
   const status = p.percent >= timePercent + 10 ? 'ahead' : p.percent >= timePercent - 10 ? 'on-track' : 'behind'
   return { timePercent, projected, status: status as 'ahead' | 'on-track' | 'behind' }
+}
+
+/**
+ * Aufschiebe-Index: average number of moves per task. A moved task points to its copy (moved_to_id);
+ * each chain ends at a non-moved task or leaves the loaded set. null if there is nothing to count.
+ */
+export function procrastinationIndex(tasks: Task[]) {
+  const moved = tasks.filter((t) => t.status === 'moved').length
+  // Chains = tasks that are not moves (chain ends) + moves whose copy is not loaded (chain leaves the set).
+  const ids = new Set(tasks.map((t) => t.id))
+  const ends = tasks.filter((t) => t.status !== 'moved').length
+  const escaped = tasks.filter((t) => t.status === 'moved' && t.moved_to_id && !ids.has(t.moved_to_id)).length
+  const chains = ends + escaped
+  return chains ? moved / chains : null
+}
+
+/** Completion rate per tag (tasks may have several tags); tags without tasks are left out. */
+export function rateByTag(tasks: Task[], tags: Tag[]) {
+  return tags
+    .map((tag) => ({ tag, rate: completionRate(tasks.filter((t) => t.tag_ids?.includes(tag.id))) }))
+    .filter((r) => r.rate.total > 0)
 }

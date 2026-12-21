@@ -5,6 +5,7 @@ import Achievements from '../components/Achievements'
 import Heatmap from '../components/Heatmap'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { useTags } from '../hooks/useTags'
 import { berlinToday, days, isoWeek, monthStart } from '../lib/dates'
 import {
   byHour,
@@ -14,6 +15,8 @@ import {
   goalProgress,
   periodRange,
   periodTasks,
+  procrastinationIndex,
+  rateByTag,
   streaks,
   weeklyRates,
   type PeriodKind,
@@ -68,6 +71,7 @@ export default function Statistik() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [doneAll, setDoneAll] = useState<Task[]>([])
+  const { tags } = useTags()
 
   const load = useCallback(async () => {
     const range = periodRange(kind, today)
@@ -95,6 +99,8 @@ export default function Statistik() {
   const perWeekday = byWeekday(inPeriod).map((n, i) => ({ label: weekdays[i], n }))
   const perHour = byHour(inPeriod).map((n, h) => ({ label: `${h}`, n }))
   const streak = streaks(dailyDone(doneAll), today)
+  const delay = procrastinationIndex(inPeriod)
+  const byTag = rateByTag(inPeriod, tags)
 
   return (
     <div className="flex flex-col gap-8">
@@ -114,6 +120,11 @@ export default function Statistik() {
         <Stat label="Erledigt" value={`${rate.done} von ${rate.done + rate.open + rate.dropped}`} />
         <Stat label="Verschoben" value={`${rate.moved} (${pct(rate.movedRate)})`} />
         <Stat label="Streak" value={days(streak.current)} hint={`längste: ${days(streak.longest)}`} />
+        <Stat
+          label="Aufschiebe-Index"
+          value={delay === null ? '–' : `${delay.toLocaleString('de-DE', { maximumFractionDigits: 1 })}×`}
+          hint="Verschiebungen pro Aufgabe"
+        />
       </section>
 
       {weekly.length > 1 && (
@@ -159,6 +170,31 @@ export default function Statistik() {
         <h2 className="mb-2 font-semibold">Erledigte Aufgaben pro Tag</h2>
         <Heatmap days={dailyDone(inPeriod)} from={from} to={to} />
       </section>
+
+      {byTag.length > 0 && (
+        <section>
+          <h2 className="mb-2 font-semibold">Quote pro Kategorie</h2>
+          <ul className="flex flex-col gap-2">
+            {byTag.map(({ tag, rate: r }) => (
+              <li key={tag.id}>
+                <div className="flex justify-between text-sm">
+                  <span className="flex items-center gap-1.5">
+                    <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: tag.color }} />
+                    {tag.name}
+                  </span>
+                  <span className="text-gray-500">
+                    {r.done}/{r.done + r.open + r.dropped} · {pct(r.rate)}
+                    {r.moved > 0 && ` · ${r.moved} verschoben`}
+                  </span>
+                </div>
+                <div className="mt-1 h-2 rounded-full bg-gray-200 dark:bg-gray-800">
+                  <div className="h-2 rounded-full bg-blue-600" style={{ width: `${Math.round((r.rate ?? 0) * 100)}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {goals.length > 0 && (
         <section>

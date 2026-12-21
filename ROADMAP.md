@@ -41,7 +41,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Erfolge/Abzeichen
 - [x] Pomodoro-Timer
 - [x] Kalenderansicht
-- [ ] Statistik: Aufschiebe-Index und Quote pro Kategorie
+- [x] Statistik: Aufschiebe-Index und Quote pro Kategorie
 - [ ] CSV/JSON-Export und -Import
 
 ## Zum Schluss
@@ -98,3 +98,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Erfolge werden aus vorhandenen Daten berechnet, nichts gespeichert (13 Abzeichen: Meilensteine, Serien, Ziele, perfekter Tag, Top 3, Frühaufsteher 4–7 Uhr, Nachteule ab 23 Uhr). Anzeige am Ende der Statistik mit Fortschritt für noch nicht erreichte.
 - 2026-12-21: Pomodoro: Start aus dem Aufgaben-Dialog (🍅), 25 min Fokus / 5 min Pause im Wechsel, Leiste oben über dem Inhalt mit Pause/Stopp, Ton + Vibration am Phasenende, Stand im localStorage (übersteht Neuladen, wird beim Abmelden gelöscht). Anzahl Pomodoros pro Aufgabe wird nicht gespeichert.
 - 2026-12-21: Kalender (Link „🗓 Kalenderansicht“ unter Monat, Route /kalender, nicht in der Hauptnavigation): Monatsraster Mo–So mit Tagesaufgaben, Tag antippen zeigt seine Aufgaben zum Abhaken.
+- 2026-12-21: Aufschiebe-Index = Verschiebungen pro Aufgabe im Zeitraum (über die moved_to_id-Ketten; Kette endet an einer nicht verschobenen Aufgabe oder verlässt den Zeitraum). Quote pro Kategorie zählt eine Aufgabe in jeder ihrer Kategorien.

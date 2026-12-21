@@ -1,6 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { byHour, byWeekday, completionRate, dailyDone, goalForecast, goalProgress, periodRange, periodTasks, streaks, weeklyRates } from './stats'
+import {
+  byHour,
+  byWeekday,
+  completionRate,
+  dailyDone,
+  goalForecast,
+  goalProgress,
+  periodRange,
+  periodTasks,
+  procrastinationIndex,
+  rateByTag,
+  streaks,
+  weeklyRates,
+} from './stats'
 
 const goal = (over: Partial<Goal> = {}): Goal =>
   ({ id: 'g1', status: 'open', ...over }) as Goal
@@ -143,5 +156,43 @@ describe('goalForecast', () => {
   it('has no forecast without tasks or outside the month', () => {
     expect(goalForecast({ done: 0, total: 0, percent: 0 }, '2026-12-01', '2026-12-16')).toBeNull()
     expect(goalForecast({ done: 1, total: 2, percent: 50 }, '2026-11-01', '2026-12-16')).toBeNull()
+  })
+})
+
+describe('procrastinationIndex', () => {
+  it('average number of moves per task (chains end at a non-moved task)', () => {
+    const a3 = t({ id: 'a3', status: 'done' })
+    const a2 = t({ id: 'a2', status: 'moved', moved_to_id: 'a3' })
+    const a1 = t({ id: 'a1', status: 'moved', moved_to_id: 'a2' })
+    const b = t({ id: 'b', status: 'open' })
+    // chain a: moved twice, b: never → (2 + 0) / 2
+    expect(procrastinationIndex([a1, a2, a3, b])).toBe(1)
+    expect(procrastinationIndex([])).toBeNull()
+  })
+
+  it('a move whose copy lies outside the loaded tasks still counts', () => {
+    expect(procrastinationIndex([t({ id: 'x', status: 'moved', moved_to_id: 'elsewhere' })])).toBe(1)
+  })
+})
+
+describe('rateByTag', () => {
+  it('completion rate per tag, skipping tags without tasks', () => {
+    const tags = [
+      { id: 'uni', name: 'Uni', color: '#2563eb' },
+      { id: 'sport', name: 'Sport', color: '#16a34a' },
+      { id: 'leer', name: 'Leer', color: '#000000' },
+    ]
+    const rows = rateByTag(
+      [
+        t({ status: 'done', tag_ids: ['uni'] }),
+        t({ status: 'open', tag_ids: ['uni', 'sport'] }),
+        t({ status: 'moved', tag_ids: ['sport'] }),
+      ],
+      tags,
+    )
+    expect(rows.map((r) => [r.tag.id, r.rate.rate, r.rate.moved])).toEqual([
+      ['uni', 0.5, 0],
+      ['sport', 0, 1],
+    ])
   })
 })
