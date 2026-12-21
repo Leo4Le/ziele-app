@@ -38,7 +38,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Tastenkürzel am PC
 - [x] Wischgesten am Handy
 - [x] Konfetti beim Abhaken
-- [ ] Erfolge/Abzeichen
+- [x] Erfolge/Abzeichen
 - [ ] Pomodoro-Timer
 - [ ] Kalenderansicht
 - [ ] Statistik: Aufschiebe-Index und Quote pro Kategorie
@@ -95,3 +95,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Suche (🔍 oben rechts) durchsucht Titel und Notizen von Aufgaben sowie Monatsziele serverseitig (ILIKE, max. 50/20 Treffer), braucht Netz. Sonderzeichen der PostgREST-Filtersyntax werden aus der Eingabe entfernt (`lib/search.ts`, getestet).
 - 2026-12-21: Wischgesten: in allen Aufgabenlisten nach rechts = abhaken/zurücknehmen, nach links = löschen (mit Rückgängig). Schwelle 80 px, senkrechte Bewegungen bleiben Scrollen. Maus/Tastatur nutzen weiter die Knöpfe.
 - 2026-12-21: Konfetti ohne Bibliothek (`lib/confetti.ts`, ~40 Zeilen Canvas), kleiner Ausbruch an der Checkbox bzw. Zeile bei jedem Abhaken; bei „Bewegung reduzieren“ aus.
+- 2026-12-21: Erfolge werden aus vorhandenen Daten berechnet, nichts gespeichert (13 Abzeichen: Meilensteine, Serien, Ziele, perfekter Tag, Top 3, Frühaufsteher 4–7 Uhr, Nachteule ab 23 Uhr). Anzeige am Ende der Statistik mit Fortschritt für noch nicht erreichte.
