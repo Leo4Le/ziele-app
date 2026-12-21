@@ -134,3 +134,9 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 1. `?` drücken: Übersicht der Kürzel.
 2. `1`–`5` wechselt die Seiten, `/` öffnet die Suche, `n` springt ins Eingabefeld der Seite.
+
+## 22. Wischgesten testen *(Handy, nach dem nächsten Deployment)*
+
+1. Eine Aufgabe nach **rechts** wischen: Sie wird abgehakt (nochmal = zurück).
+2. Nach **links** wischen: Sie wird gelöscht, unten erscheint „Rückgängig“.
+3. Prüfe, dass normales Hoch-/Runterscrollen nichts auslöst.

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Tag, Task } from '../types'
 import { countdown, duration } from '../lib/dates'
 import TagChips from './TagChips'
+import { useSwipe } from '../hooks/useSwipe'
 
 export function ErrorBox({ error }: { error: string }) {
   if (!error) return null
@@ -26,7 +27,7 @@ export default function TaskList(props: {
   return (
     <ul className="flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
       {props.tasks.map((t) => (
-        <li key={t.id} className="flex items-center gap-3 py-2">
+        <Row key={t.id} onRight={() => !props.busy && props.onToggle(t)} onLeft={() => !props.busy && props.onRemove(t)}>
           <input
             type="checkbox"
             id={`t-${t.id}`}
@@ -72,7 +73,7 @@ export default function TaskList(props: {
           >
             ×
           </button>
-        </li>
+        </Row>
       ))}
     </ul>
   )
@@ -92,5 +93,15 @@ function Countdown({ deadline }: { deadline: string }) {
       <span aria-hidden="true">⏰ </span>
       {c.label}
     </span>
+  )
+}
+
+/** Task row: swipe right = done/undone, swipe left = delete (with undo). */
+function Row({ children, onRight, onLeft }: { children: ReactNode; onRight: () => void; onLeft: () => void }) {
+  const swipe = useSwipe(onRight, onLeft)
+  return (
+    <li {...swipe} className="flex touch-pan-y items-center gap-3 bg-white py-2 dark:bg-gray-950">
+      {children}
+    </li>
   )
 }
