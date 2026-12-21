@@ -69,15 +69,15 @@ describe('adoptOwner', () => {
 
   it('keeps data for the same user, discards it for another user', () => {
     vi.stubGlobal('localStorage', storage)
-    adoptOwner('alice')
+    expect(adoptOwner('alice')).toBe(false) // first account on this device
     store.set('offline-queue', '[{"table":"tasks","kind":"delete","id":"x"}]')
     store.set('cache:heute:day', '[]')
     store.set('other-setting', '1')
 
-    adoptOwner('alice')
+    expect(adoptOwner('alice')).toBe(false)
     expect(pending()).toHaveLength(1)
 
-    adoptOwner('bob')
+    expect(adoptOwner('bob')).toBe(true) // account switch
     expect(pending()).toHaveLength(0)
     expect(store.has('cache:heute:day')).toBe(false)
     expect(store.get('other-setting')).toBe('1')

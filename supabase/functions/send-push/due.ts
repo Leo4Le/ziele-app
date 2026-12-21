@@ -144,3 +144,24 @@ export function dueNotifications(
   }
   return out
 }
+
+// Push services of the browsers we support. Endpoints come from the database (written by users),
+// so the function only ever contacts these hosts (no SSRF to internal or arbitrary URLs).
+const PUSH_HOSTS = ['fcm.googleapis.com', 'updates.push.services.mozilla.com', 'web.push.apple.com']
+const PUSH_SUFFIXES = ['.push.apple.com', '.notify.windows.com']
+
+export function allowedEndpoint(raw: string) {
+  try {
+    const u = new URL(raw)
+    const host = u.hostname.toLowerCase().replace(/\.$/, '')
+    return (
+      u.protocol === 'https:' &&
+      u.port === '' &&
+      !u.username &&
+      !u.password &&
+      (PUSH_HOSTS.includes(host) || PUSH_SUFFIXES.some((s) => host.endsWith(s)))
+    )
+  } catch {
+    return false
+  }
+}

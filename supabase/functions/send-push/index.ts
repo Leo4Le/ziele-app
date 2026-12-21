@@ -4,7 +4,7 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase automatically.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import * as webpush from 'npm:web-push@4.0.0'
-import { dueNotifications, localNow, type PushTask, type Settings } from './due.ts'
+import { allowedEndpoint, dueNotifications, localNow, type PushTask, type Settings } from './due.ts'
 
 const env = (name: string) => {
   const v = Deno.env.get(name)
@@ -61,11 +61,17 @@ Deno.serve(async (req) => {
       for (const n of due) {
         let delivered = false
         for (const s of subs.filter((x) => x.user_id === userId)) {
+          if (!allowedEndpoint(s.endpoint)) {
+            // not a known push service: never contact it, drop the row
+            await db.from('push_subscriptions').delete().eq('id', s.id)
+            report.removed++
+            continue
+          }
           try {
             await webpush.sendNotification(
               { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
               JSON.stringify({ title: n.title, body: n.body, url: n.url, tag: n.key }),
-              { TTL: 3600 },
+              { TTL: 3600, timeout: 5000 }, // one slow endpoint must not stall the whole run
             )
             delivered = true
             report.sent++

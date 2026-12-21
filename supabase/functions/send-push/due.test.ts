@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dueNotifications, localNow, type Settings } from './due'
+import { allowedEndpoint, dueNotifications, localNow, type Settings } from './due'
 
 const settings: Settings = {
   timezone: 'Europe/Berlin',
@@ -88,4 +88,24 @@ describe('dueNotifications', () => {
     expect(dueNotifications(s, at, { tasks: [], doneDates: ['2026-12-20', '2026-12-21'] }, new Set())).toEqual([])
     expect(dueNotifications(s, at, { tasks: [], doneDates: ['2026-12-20'] }, new Set())).toEqual([])
   })
+})
+
+describe('allowedEndpoint', () => {
+  it.each([
+    'https://fcm.googleapis.com/fcm/send/abc',
+    'https://updates.push.services.mozilla.com/wpush/v2/abc',
+    'https://web.push.apple.com/abc',
+    'https://wns2-par02p.notify.windows.com/w/?token=abc',
+  ])('allows %s', (url) => expect(allowedEndpoint(url)).toBe(true))
+
+  it.each([
+    'http://fcm.googleapis.com/x', // not https
+    'https://fcm.googleapis.com:8443/x', // custom port
+    'https://user:pw@fcm.googleapis.com/x', // userinfo
+    'https://fcm.googleapis.com.evil.com/x', // suffix trick
+    'https://evilfcm.googleapis.com.example/x',
+    'https://notify.windows.com.evil.com/x',
+    'https://169.254.169.254/latest/meta-data',
+    'kaputt',
+  ])('rejects %s', (url) => expect(allowedEndpoint(url)).toBe(false))
 })

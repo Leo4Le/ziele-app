@@ -54,10 +54,12 @@ export function clearOfflineData() {
  * signing in again (e.g. after the session expired offline) keeps their queued changes.
  */
 export function adoptOwner(userId: string) {
-  if (read<string | null>(OWNER, null) !== userId) {
+  const previous = read<string | null>(OWNER, null)
+  if (previous !== userId) {
     clearOfflineData()
     save(OWNER, userId)
   }
+  return previous !== null && previous !== userId // true = another account used this device before
 }
 export const failedWrites = () => read<string[]>(FAILED, [])
 export const clearFailed = () => save(FAILED, [])

@@ -16,31 +16,49 @@ export async function currentSubscription() {
   return (await reg?.pushManager.getSubscription()) ?? null
 }
 
-/** Asks for permission, subscribes and stores the subscription. Returns an error message or ''. */
+/**
+ * Asks for permission, subscribes and stores the subscription. Returns an error message or ''.
+ * A browser subscription the current account can't see (RLS) belongs to someone else: it is
+ * dropped and replaced, so pushes never go to the wrong account.
+ */
 export async function enablePush(): Promise<string> {
   const key = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
   if (!key) return 'Push ist in diesem Build nicht eingerichtet (VITE_VAPID_PUBLIC_KEY fehlt).'
   if ((await Notification.requestPermission()) !== 'granted') return 'Benachrichtigungen wurden nicht erlaubt.'
   const reg = await navigator.serviceWorker.ready
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }))
+  const existing = await reg.pushManager.getSubscription()
+  if (existing) {
+    const { data, error } = await supabase.from('push_subscriptions').select('id').eq('endpoint', existing.endpoint).maybeSingle()
+    if (error) return error.message
+    if (data) return '' // already registered for this account
+    await existing.unsubscribe() // invalidates the endpoint the other account may still have stored
+  }
+  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) })
   const json = sub.toJSON()
   const { error } = await write({
     table: 'push_subscriptions',
     kind: 'insert',
     rows: [{ id: crypto.randomUUID(), endpoint: sub.endpoint, p256dh: json.keys?.p256dh, auth: json.keys?.auth }],
   })
-  // duplicate endpoint = this device is already registered
-  return error && !/duplicate key/i.test(error.message) ? error.message : ''
+  if (error) {
+    await sub.unsubscribe() // don't leave a working endpoint behind that no row tracks
+    return error.message
+  }
+  return ''
 }
 
+/** Removes this device's subscription (row + browser). The browser side is always dropped, even if the row delete fails. */
 export async function disablePush(): Promise<string> {
   const sub = await currentSubscription()
   if (!sub) return ''
-  const { data } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
-  if (data) {
-    const { error } = await write({ table: 'push_subscriptions', kind: 'delete', id: data.id })
-    if (error) return error.message
+  try {
+    const { data } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
+    if (data) {
+      const { error } = await write({ table: 'push_subscriptions', kind: 'delete', id: data.id })
+      if (error) return error.message
+    }
+    return ''
+  } finally {
+    await sub.unsubscribe()
   }
-  await sub.unsubscribe()
-  return ''
 }

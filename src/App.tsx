@@ -9,6 +9,7 @@ import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
 import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
+import { currentSubscription, disablePush } from './lib/push'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -31,7 +32,9 @@ export default function App() {
     // Fires once with the stored session (INITIAL_SESSION), then on every login/logout.
     const { data } = supabase.auth.onAuthStateChange((_event, s) => {
       // Before SyncBanner mounts and flushes: never replay or show another account's offline data.
-      if (s) adoptOwner(s.user.id)
+      // A different account than last time (e.g. the old session expired): this browser's push
+      // subscription may still be stored for that account, so drop it.
+      if (s && adoptOwner(s.user.id)) void currentSubscription().then((sub) => sub?.unsubscribe())
       setSession(s)
     })
     return () => data.subscription.unsubscribe()
@@ -59,9 +62,10 @@ export default function App() {
                 ⚙
               </Link>
               <button
-                onClick={() => {
+                onClick={async () => {
                   const waiting = pending().length
                   if (waiting && !window.confirm(`${waiting} Offline-Änderung(en) sind noch nicht gespeichert und gehen beim Abmelden verloren. Trotzdem abmelden?`)) return
+                  await disablePush() // while still signed in, so the row can be deleted
                   clearOfflineData()
                   void supabase.auth.signOut()
                 }}
