@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import ErrorBoundary from './components/ErrorBoundary'
 import Nav from './components/Nav'
+import PomodoroBar from './components/PomodoroBar'
 import Shortcuts from './components/Shortcuts'
 import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
@@ -46,6 +47,7 @@ export default function App() {
             <SyncBanner />
             <UndoToast />
             <Shortcuts />
+            <PomodoroBar />
             <div className="flex items-center justify-end gap-2">
               <Link to="/suche" aria-label="Suche" title="Suche (/)" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
                 🔍

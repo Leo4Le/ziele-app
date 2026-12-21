@@ -40,7 +40,8 @@ const OWNER = 'offline-owner'
 export function clearOfflineData() {
   try {
     for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('cache:') || key === QUEUE || key === FAILED || key === OWNER) localStorage.removeItem(key)
+      // 'pomodoro' holds a task title, so it goes too
+      if (key.startsWith('cache:') || [QUEUE, FAILED, OWNER, 'pomodoro'].includes(key)) localStorage.removeItem(key)
     }
   } catch {
     /* storage blocked: nothing was stored */

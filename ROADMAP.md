@@ -39,7 +39,7 @@ Was der Besitzer selbst tun muss (SQL, Einstellungen, Handy-Tests), steht in `IC
 - [x] Wischgesten am Handy
 - [x] Konfetti beim Abhaken
 - [x] Erfolge/Abzeichen
-- [ ] Pomodoro-Timer
+- [x] Pomodoro-Timer
 - [ ] Kalenderansicht
 - [ ] Statistik: Aufschiebe-Index und Quote pro Kategorie
 - [ ] CSV/JSON-Export und -Import
@@ -96,3 +96,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-21: Wischgesten: in allen Aufgabenlisten nach rechts = abhaken/zurücknehmen, nach links = löschen (mit Rückgängig). Schwelle 80 px, senkrechte Bewegungen bleiben Scrollen. Maus/Tastatur nutzen weiter die Knöpfe.
 - 2026-12-21: Konfetti ohne Bibliothek (`lib/confetti.ts`, ~40 Zeilen Canvas), kleiner Ausbruch an der Checkbox bzw. Zeile bei jedem Abhaken; bei „Bewegung reduzieren“ aus.
 - 2026-12-21: Erfolge werden aus vorhandenen Daten berechnet, nichts gespeichert (13 Abzeichen: Meilensteine, Serien, Ziele, perfekter Tag, Top 3, Frühaufsteher 4–7 Uhr, Nachteule ab 23 Uhr). Anzeige am Ende der Statistik mit Fortschritt für noch nicht erreichte.
+- 2026-12-21: Pomodoro: Start aus dem Aufgaben-Dialog (🍅), 25 min Fokus / 5 min Pause im Wechsel, Leiste oben über dem Inhalt mit Pause/Stopp, Ton + Vibration am Phasenende, Stand im localStorage (übersteht Neuladen, wird beim Abmelden gelöscht). Anzahl Pomodoros pro Aufgabe wird nicht gespeichert.

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { save as savePomodoro, start } from '../lib/pomodoro'
 import { updateTaskOp } from '../lib/tasks'
 import type { Op } from '../hooks/useRunner'
 import type { ChecklistItem, Tag, Task } from '../types'
@@ -185,6 +186,16 @@ export default function TaskDetail({
         </fieldset>
 
         <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              savePomodoro(start(title.trim() || task.title, Date.now()))
+              onClose()
+            }}
+            className="mr-auto rounded-md px-3 py-2 text-red-700 dark:text-red-400"
+          >
+            🍅 Fokus 25 min
+          </button>
           <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-gray-600 dark:text-gray-300">
             Abbrechen
           </button>
