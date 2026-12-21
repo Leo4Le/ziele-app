@@ -8,7 +8,7 @@ Neueste Punkte unten. Erledigte Punkte kannst du abhaken oder löschen.
 2. Öffne morgen **Heute**. Oben muss „Noch offen von früher“ mit der Aufgabe stehen.
 3. Tippe auf **auf heute übernehmen**. Die Aufgabe steht danach in der Liste von heute.
 
-## 2. Test-Konto für Claude anlegen *(Supabase + Projektordner)*
+## 2. ~~Test-Konto für Claude anlegen~~ – erledigt am 21.12.
 
 Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes Mal zu fragen.
 
@@ -66,7 +66,7 @@ Damit ich neue Ansichten selbst im Browser durchklicken kann, statt dich jedes M
 2. Unten in der Navigation stehen jetzt Icons über den Wörtern.
 3. **⚙** → **Backup herunterladen (JSON)**: Die Datei enthält alle Ziele und Aufgaben. Leg sie z. B. in deine Cloud.
 
-## 10. Migration 001 ausführen *(Supabase, WICHTIG – blockiert das Hochladen)*
+## 10. ~~Migration 001 ausführen~~ – erledigt am 21.12.
 
 Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Features sammeln sich lokal und gehen danach alle auf einmal online.
 
@@ -96,3 +96,11 @@ Solange du das nicht gemacht hast, pushe ich **gar nichts** mehr – neue Featur
 
 1. In **Heute** eine Aufgabe mit **×** löschen: Unten erscheint „„…“ gelöscht – Rückgängig“.
 2. Innerhalb von 6 Sekunden **Rückgängig** tippen: Die Aufgabe ist wieder da (auch abgehakt/Stern bleiben erhalten).
+
+## 15. GitHub-Anmeldung erneuern *(Terminal, blockiert das Hochladen)*
+
+Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeldung ist abgelaufen.
+
+1. Gib hier im Chat ein: `! git push`
+2. Es öffnet sich ein Browserfenster zur GitHub-Anmeldung → anmelden und bestätigen.
+3. Danach läuft der Push durch; alle wartenden Commits gehen online. Ab dann kann ich wieder selbst pushen.
