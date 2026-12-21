@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, berlinToday, isoWeek, monday, monthStart } from './dates'
+import { addDays, addMonths, berlinToday, countdown, isoWeek, monday, monthStart } from './dates'
 
 describe('week and month helpers', () => {
   it('monday returns the Monday of the ISO week', () => {
@@ -41,5 +41,18 @@ describe('addDays', () => {
   it('is not shifted by the DST change', () => {
     expect(addDays('2027-03-28', 1)).toBe('2027-03-29')
     expect(addDays('2026-10-25', -1)).toBe('2026-10-24')
+  })
+})
+
+describe('countdown', () => {
+  const now = new Date('2026-12-21T12:00:00Z')
+  it.each([
+    ['2026-12-24T12:00:00Z', { label: 'noch 3 T', level: 'normal' }],
+    ['2026-12-22T15:30:00Z', { label: 'noch 1 T 3 h', level: 'normal' }],
+    ['2026-12-21T20:00:00Z', { label: 'noch 8 h', level: 'soon' }],
+    ['2026-12-21T12:40:00Z', { label: 'noch 40 min', level: 'soon' }],
+    ['2026-12-21T11:00:00Z', { label: 'überfällig', level: 'overdue' }],
+  ] as const)('%s', (deadline, expected) => {
+    expect(countdown(deadline, now)).toEqual(expected)
   })
 })

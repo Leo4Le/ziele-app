@@ -72,3 +72,13 @@ export function addDays(date: string, days: number): string {
 
 /** "1 Tag", "3 Tage" */
 export const days = (n: number) => `${n} ${n === 1 ? 'Tag' : 'Tage'}`
+
+/** Time left until a deadline: "noch 3 T", "noch 1 T 3 h", "noch 40 min" or "überfällig". `soon` = under 24 h. */
+export function countdown(deadline: string, now = new Date()) {
+  const minutes = Math.floor((new Date(deadline).getTime() - now.getTime()) / 60_000)
+  if (minutes < 0) return { label: 'überfällig', level: 'overdue' as const }
+  const d = Math.floor(minutes / 1440)
+  const h = Math.floor((minutes % 1440) / 60)
+  const label = d >= 2 ? `noch ${d} T` : d === 1 ? `noch 1 T${h ? ` ${h} h` : ''}` : h ? `noch ${h} h` : `noch ${minutes} min`
+  return { label, level: minutes < 1440 ? ('soon' as const) : ('normal' as const) }
+}

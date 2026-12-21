@@ -18,6 +18,7 @@ export default function TaskDetail({
   const ref = useRef<HTMLDialogElement>(null)
   const [title, setTitle] = useState(task.title)
   const [tagIds, setTagIds] = useState(task.tag_ids ?? [])
+  const [deadline, setDeadline] = useState(toLocalInput(task.deadline))
 
   useEffect(() => {
     ref.current?.showModal()
@@ -27,6 +28,7 @@ export default function TaskDetail({
     const values: Partial<Task> = {}
     if (title.trim() && title.trim() !== task.title) values.title = title.trim()
     if (tagIds.join() !== (task.tag_ids ?? []).join()) values.tag_ids = tagIds
+    if (deadline !== toLocalInput(task.deadline)) values.deadline = deadline ? new Date(deadline).toISOString() : null
     if (Object.keys(values).length) void run(updateTaskOp(task.id, values))
     onClose()
   }
@@ -60,6 +62,23 @@ export default function TaskDetail({
           />
         </label>
 
+        <label className="flex flex-col gap-1 text-sm">
+          Deadline
+          <span className="flex gap-2">
+            <input
+              type="datetime-local"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-2 text-base dark:border-gray-700"
+            />
+            {deadline && (
+              <button type="button" onClick={() => setDeadline('')} className="text-gray-500">
+                entfernen
+              </button>
+            )}
+          </span>
+        </label>
+
         <fieldset className="flex flex-col gap-1 text-sm">
           <legend className="mb-1">Kategorien</legend>
           {tags.length === 0 ? (
@@ -91,4 +110,11 @@ export default function TaskDetail({
       </form>
     </dialog>
   )
+}
+
+/** ISO timestamp → value for <input type="datetime-local"> in the device's time zone. */
+function toLocalInput(iso: string | null) {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }

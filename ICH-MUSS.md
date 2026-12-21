@@ -104,3 +104,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 1. Gib hier im Chat ein: `! git push`
 2. Es öffnet sich ein Browserfenster zur GitHub-Anmeldung → anmelden und bestätigen.
 3. Danach läuft der Push durch; alle wartenden Commits gehen online. Ab dann kann ich wieder selbst pushen.
+
+## 16. Deadline testen *(nach dem nächsten Deployment)*
+
+1. Bei einer Aufgabe **…** → **Deadline** auf heute Abend setzen → **Speichern**. Unter dem Titel steht „⏰ noch … h“ in Gelb.
+2. Eine Deadline in der Vergangenheit setzen → rotes „überfällig“.

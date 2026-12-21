@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Tag, Task } from '../types'
+import { countdown } from '../lib/dates'
 import TagChips from './TagChips'
 
 export function ErrorBox({ error }: { error: string }) {
@@ -37,6 +38,7 @@ export default function TaskList(props: {
           <label htmlFor={`t-${t.id}`} className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>{t.title}</span>
             {props.tags && <TagChips ids={t.tag_ids ?? []} tags={props.tags} />}
+            {t.deadline && t.status === 'open' && <Countdown deadline={t.deadline} />}
           </label>
           {props.extra?.(t)}
           {props.onOpen && (
@@ -60,5 +62,22 @@ export default function TaskList(props: {
         </li>
       ))}
     </ul>
+  )
+}
+
+const countdownStyle = {
+  normal: 'text-gray-500',
+  soon: 'text-amber-700 dark:text-amber-400',
+  overdue: 'font-semibold text-red-700 dark:text-red-400',
+}
+
+/** "⏰ noch 3 T" – the colour adds urgency, the text carries it. */
+function Countdown({ deadline }: { deadline: string }) {
+  const c = countdown(deadline)
+  return (
+    <span className={`text-xs ${countdownStyle[c.level]}`}>
+      <span aria-hidden="true">⏰ </span>
+      {c.label}
+    </span>
   )
 }
