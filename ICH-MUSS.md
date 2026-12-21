@@ -161,7 +161,7 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 
 Solange Schritt A nicht erledigt ist, pushe ich nichts. Die Werte, die du brauchst, stehen schon in Dateien auf deinem PC (nicht im Repo).
 
-**A. Migration 002 ausführen** *(Supabase)*
+**A. ~~Migration 002 ausführen~~ – erledigt am 22.12.**
 1. Datei `supabase/migrations/002_push.sql` öffnen → alles kopieren.
 2. Supabase → **SQL Editor** → **New query** → einfügen → **Run** („Success“).
 3. Schreib mir „Migration 002 ausgeführt“ – ab dann kann ich wieder pushen. Die restlichen Schritte kannst du danach in Ruhe machen.
