@@ -35,6 +35,7 @@ function save(key: string, value: unknown) {
 export const pending = () => read<Write[]>(QUEUE, [])
 
 const OWNER = 'offline-owner'
+const currentOwner = () => read<string | null>(OWNER, null)
 
 /** On sign-out: forget cached rows and the queue, so nothing of this account stays on the device. */
 export function clearOfflineData() {
@@ -76,6 +77,8 @@ function send(w: Write): PromiseLike<Result> {
 
 /** Sends a write, or queues it when offline. Once something is queued, later writes queue too (keeps order). */
 export async function write(w: Write): Promise<Result> {
+  // Signed out (or sign-out in progress): nothing may be sent or queued for anyone.
+  if (!currentOwner()) return { error: { message: 'Nicht angemeldet.' } }
   if (pending().length === 0) {
     const res = await send(w)
     if (!res.error || !isNetworkError(res.error)) return res
@@ -153,7 +156,10 @@ export async function cachedRows<T extends { id: string }>(
   query: PromiseLike<{ data: unknown; error: { message: string } | null }>,
   keep: (row: T) => boolean = () => true,
 ): Promise<{ data: T[]; error: { message: string } | null }> {
+  const owner = currentOwner()
   const { data, error } = await query
+  // Signed out or account changed while the query ran: don't store or show its rows.
+  if (!owner || currentOwner() !== owner) return { data: [], error: null }
   if (!error) {
     save(`cache:${key}`, data)
     return { data: applyPending(data as T[], table).filter(keep), error: null }

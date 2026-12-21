@@ -9,7 +9,7 @@ import SyncBanner from './components/SyncBanner'
 import ThemeToggle from './components/ThemeToggle'
 import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
-import { disablePush, dropForeignSubscription } from './lib/push'
+import { disablePush, dropAllSubscriptions, dropForeignSubscription } from './lib/push'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -35,7 +35,7 @@ export default function App() {
       if (s) {
         adoptOwner(s.user.id)
         void dropForeignSubscription() // e.g. another account's session expired on this device
-      }
+      } else void dropAllSubscriptions()
       setSession(s)
     })
     return () => data.subscription.unsubscribe()
@@ -66,15 +66,20 @@ export default function App() {
                 onClick={async () => {
                   const waiting = pending().length
                   if (waiting && !window.confirm(`${waiting} Offline-Änderung(en) sind noch nicht gespeichert und gehen beim Abmelden verloren. Trotzdem abmelden?`)) return
+                  // each network step gets its own 3 s limit
+                  const within3s = <T,>(p: Promise<T>) =>
+                    Promise.race([p, new Promise<{ error: Error }>((r) => setTimeout(() => r({ error: new Error('timeout') }), 3000))])
                   try {
-                    // best effort while still signed in (so the row can be deleted); never blocks logout
-                    await Promise.race([disablePush(), new Promise((r) => setTimeout(r, 3000))])
+                    // browser side is dropped first inside disablePush; the row delete is best effort
+                    await within3s(disablePush())
                   } catch {
-                    /* offline etc.: dropForeignSubscription cleans up on the next sign-in */
-                  } finally {
-                    clearOfflineData()
-                    await supabase.auth.signOut()
+                    /* offline etc.: the server removes dead subscriptions (410) on its next run */
                   }
+                  clearOfflineData()
+                  // Global sign-out needs the network and keeps the local session on failure:
+                  // fall back to a local sign-out so this device is signed out in any case.
+                  const { error } = await within3s(supabase.auth.signOut())
+                  if (error) await supabase.auth.signOut({ scope: 'local' })
                 }}
                 className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
               >

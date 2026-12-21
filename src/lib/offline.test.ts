@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { adoptOwner, applyPending, isNetworkMessage, pending, type Write } from './offline'
+import { adoptOwner, applyPending, cachedRows, clearOfflineData, isNetworkMessage, pending, write, type Write } from './offline'
 
 type Row = { id: string; title: string; status: string; goal_id?: string | null }
 
@@ -81,6 +81,29 @@ describe('adoptOwner', () => {
     expect(pending()).toHaveLength(0)
     expect(store.has('cache:heute:day')).toBe(false)
     expect(store.get('other-setting')).toBe('1')
+    vi.unstubAllGlobals()
+  })
+
+  it('does not cache rows that arrive after sign-out (in-flight query)', async () => {
+    vi.stubGlobal('localStorage', storage)
+    store.clear()
+    adoptOwner('alice')
+    let resolve!: (v: { data: unknown; error: null }) => void
+    const query = new Promise<{ data: unknown; error: null }>((r) => (resolve = r))
+    const result = cachedRows('late', 'tasks', query)
+    clearOfflineData() // signed out while the query was running
+    resolve({ data: [{ id: 'x' }], error: null })
+    expect((await result).data).toEqual([])
+    expect(store.has('cache:late')).toBe(false)
+    vi.unstubAllGlobals()
+  })
+
+  it('refuses writes without a signed-in owner and queues nothing', async () => {
+    vi.stubGlobal('localStorage', storage)
+    store.clear()
+    const r = await write({ table: 'tasks', kind: 'delete', id: 'x' })
+    expect(r.error?.message).toMatch(/nicht angemeldet/i)
+    expect(pending()).toEqual([])
     vi.unstubAllGlobals()
   })
 })

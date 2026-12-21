@@ -47,19 +47,27 @@ export async function enablePush(): Promise<string> {
   return ''
 }
 
-/** Removes this device's subscription (row + browser). The browser side is always dropped, even if the row delete fails. */
+/**
+ * Removes this device's subscription. The browser side goes first and needs no network, so the
+ * device stops receiving pushes even if the row delete below fails or hangs.
+ */
 export async function disablePush(): Promise<string> {
   const sub = await currentSubscription()
   if (!sub) return ''
+  const endpoint = sub.endpoint
+  await sub.unsubscribe()
+  const { data } = await supabase.from('push_subscriptions').select('id').eq('endpoint', endpoint).maybeSingle()
+  if (!data) return ''
+  const { error } = await write({ table: 'push_subscriptions', kind: 'delete', id: data.id })
+  return error?.message ?? ''
+}
+
+/** Signed out: this browser must not receive anyone's pushes. Local only, no network needed. */
+export async function dropAllSubscriptions() {
   try {
-    const { data } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
-    if (data) {
-      const { error } = await write({ table: 'push_subscriptions', kind: 'delete', id: data.id })
-      if (error) return error.message
-    }
-    return ''
-  } finally {
-    await sub.unsubscribe()
+    await (await currentSubscription())?.unsubscribe()
+  } catch {
+    /* push unavailable */
   }
 }
 
