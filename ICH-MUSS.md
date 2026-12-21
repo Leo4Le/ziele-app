@@ -146,3 +146,8 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 1. Bei einer Aufgabe **…** → **🍅 Fokus 25 min**: Oben erscheint eine rote Leiste mit Countdown.
 2. **Pause** / **weiter** ausprobieren, App neu laden – der Timer läuft weiter.
 3. Nach 25 Minuten (oder zum Test: Leiste laufen lassen) ertönt ein Ton, das Handy vibriert, und die grüne Pause beginnt.
+
+## 24. Kalender testen *(nach dem nächsten Deployment)*
+
+1. **Monat** → **🗓 Kalenderansicht**: Monatsraster mit deinen Tagesaufgaben, heute ist blau markiert.
+2. Einen Tag antippen: darunter stehen seine Aufgaben zum Abhaken.

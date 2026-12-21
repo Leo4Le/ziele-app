@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
@@ -86,6 +87,9 @@ export default function Monat() {
       >
         <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>
       </PeriodNav>
+      <Link to="/kalender" className="-mt-4 self-center text-sm text-blue-600 dark:text-blue-400">
+        🗓 Kalenderansicht
+      </Link>
       <ErrorBox error={error} />
 
       {goals.length === 0 && <p className="text-gray-500">Noch keine Ziele für diesen Monat.</p>}

@@ -19,6 +19,7 @@ const Statistik = lazy(() => import('./pages/Statistik'))
 const Rueckblick = lazy(() => import('./pages/Rueckblick'))
 const Einstellungen = lazy(() => import('./pages/Einstellungen'))
 const Suche = lazy(() => import('./pages/Suche'))
+const Kalender = lazy(() => import('./pages/Kalender'))
 
 export default function App() {
   // undefined = still checking the stored session
@@ -80,6 +81,7 @@ export default function App() {
                   <Route path="/rueckblick" element={<Rueckblick />} />
                   <Route path="/einstellungen" element={<Einstellungen />} />
                   <Route path="/suche" element={<Suche />} />
+                  <Route path="/kalender" element={<Kalender />} />
                   <Route path="*" element={<Navigate to="/heute" replace />} />
                 </Routes>
               </Suspense>
