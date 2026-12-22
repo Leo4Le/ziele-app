@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import AutoBackup from './components/AutoBackup'
 import ErrorBoundary from './components/ErrorBoundary'
 import Nav from './components/Nav'
 import PomodoroBar from './components/PomodoroBar'
@@ -10,6 +11,7 @@ import ThemeToggle from './components/ThemeToggle'
 import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { disablePush, dropAllSubscriptions, dropForeignSubscription } from './lib/push'
+import { clearBackups } from './lib/localBackup'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -51,6 +53,7 @@ export default function App() {
           {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
           <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
             <SyncBanner />
+            <AutoBackup userId={session.user.id} />
             <UndoToast />
             <Shortcuts />
             <PomodoroBar />
@@ -76,6 +79,7 @@ export default function App() {
                     /* offline etc.: the server removes dead subscriptions (410) on its next run */
                   }
                   clearOfflineData()
+                  await clearBackups() // the daily copies hold all data of this account
                   // Global sign-out needs the network and keeps the local session on failure:
                   // fall back to a local sign-out so this device is signed out in any case.
                   const { error } = await within3s(supabase.auth.signOut())

@@ -42,7 +42,8 @@ export function clearOfflineData() {
   try {
     for (const key of Object.keys(localStorage)) {
       // 'pomodoro' holds a task title, so it goes too
-      if (key.startsWith('cache:') || [QUEUE, FAILED, OWNER, 'pomodoro'].includes(key)) localStorage.removeItem(key)
+      if (key.startsWith('cache:') || key.startsWith('auto-backup:') || [QUEUE, FAILED, OWNER, 'pomodoro'].includes(key))
+        localStorage.removeItem(key)
     }
   } catch {
     /* storage blocked: nothing was stored */

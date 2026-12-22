@@ -1,35 +1,15 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import LocalBackups from '../components/LocalBackups'
 import RecurringManager from '../components/RecurringManager'
 import TagManager from '../components/TagManager'
 import { ErrorBox } from '../components/TaskList'
-import { csvToTasks, IMPORT_ORDER, prepareImport, tasksToCsv, type BackupTable } from '../lib/backup'
+import { csvToTasks, tasksToCsv } from '../lib/backup'
 import { berlinToday } from '../lib/dates'
 import { download } from '../lib/download'
-import { write } from '../lib/offline'
-import { fetchAll, supabase } from '../lib/supabase'
+import { downloadBackup, loadAll, makeBackup, restoreBackup } from '../lib/export'
 import { insertTasksOp } from '../lib/tasks'
 import type { Goal, Tag, Task } from '../types'
-
-const TABLE_LABEL: Record<BackupTable, string> = {
-  tasks: 'Aufgaben',
-  goals: 'Ziele',
-  tags: 'Kategorien',
-  recurring_tasks: 'Wiederholungen',
-  week_reviews: 'Wochen-Reviews',
-}
-
-/** Every row of every table (paged past the 1000-row limit). */
-async function loadAll() {
-  const results = await Promise.all(
-    IMPORT_ORDER.map((table) =>
-      fetchAll<Record<string, unknown>>((a, b) => supabase.from(table).select('*').order('id').range(a, b)),
-    ),
-  )
-  const failed = results.find((r) => r.error)
-  if (failed) throw new Error(failed.error!.message)
-  return Object.fromEntries(IMPORT_ORDER.map((t, i) => [t, results[i].data!])) as Record<BackupTable, Record<string, unknown>[]>
-}
 
 export default function Einstellungen() {
   const [busy, setBusy] = useState(false)
@@ -50,9 +30,7 @@ export default function Einstellungen() {
 
   const exportJson = () =>
     step(async () => {
-      const data = await loadAll()
-      const backup = { app: 'ziele', version: 2, exported_at: new Date().toISOString(), ...data }
-      download(`ziele-backup-${berlinToday()}.json`, JSON.stringify(backup, null, 2), 'application/json')
+      downloadBackup(await makeBackup())
     })
 
   const exportCsv = () =>
@@ -80,18 +58,7 @@ export default function Einstellungen() {
       } catch {
         throw new Error('Die Datei ist kein gültiges JSON.')
       }
-      const existing = await loadAll()
-      const ids = new Set(Object.values(existing).flatMap((rows) => rows.map((r) => r.id as string)))
-      const prepared = prepareImport(parsed, ids)
-      const counts = IMPORT_ORDER.filter((t) => prepared[t].length).map((t) => `${prepared[t].length} ${TABLE_LABEL[t]}`)
-      if (!counts.length) throw new Error(`Nichts Neues zu importieren (${prepared.skipped} schon vorhanden oder ungültig).`)
-      if (!window.confirm(`${counts.join(', ')} importieren?${prepared.skipped ? ` (${prepared.skipped} vorhandene/ungültige übersprungen)` : ''}`)) return
-      for (const table of IMPORT_ORDER) {
-        if (!prepared[table].length) continue
-        const { error } = await write({ table, kind: 'insert', rows: prepared[table] })
-        if (error) throw new Error(`${TABLE_LABEL[table]}: ${error.message}`)
-      }
-      setMessage(`Importiert: ${counts.join(', ')}.`)
+      setMessage(await restoreBackup(parsed))
     })
 
   const button = 'rounded-md bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50'
@@ -103,6 +70,7 @@ export default function Einstellungen() {
       </Link>
       <TagManager />
       <RecurringManager />
+      <LocalBackups />
       <section className="flex flex-col gap-2">
         <h2 className="font-semibold">Backup, Export und Import</h2>
         <ErrorBox error={error} />
