@@ -61,7 +61,7 @@ export default function OverdueStack({
         <ul className="flex flex-col gap-2">
           {tasks.map((t) => (
             <li key={t.id} className="rounded-xl border border-amber-300 p-3 dark:border-amber-800">
-              <CardBody t={t} today={today} week={week} busy={busy} plan={plan} decide={decide} />
+              <PlanActions t={t} today={today} week={week} busy={busy} plan={plan} onDrop={() => decide(t, { kind: 'drop' })} />
             </li>
           ))}
         </ul>
@@ -83,7 +83,7 @@ export default function OverdueStack({
               onRight={() => plan(top, { planned_date: today }, 1)}
               onLeft={() => plan(top, { planned_week: week }, -1)}
             >
-              <CardBody t={top} today={today} week={week} busy={busy} plan={plan} decide={decide} />
+              <PlanActions t={top} today={today} week={week} busy={busy} plan={plan} onDrop={() => decide(top, { kind: 'drop' })} />
             </SwipeCard>
           </div>
         )
@@ -126,20 +126,21 @@ function SwipeCard({
   )
 }
 
-function CardBody({
+/** Title, origin and the planning buttons for one task (also used for restoring dropped tasks). */
+export function PlanActions({
   t,
   today,
   week,
   busy,
   plan,
-  decide,
+  onDrop,
 }: {
   t: Task
   today: string
   week: string
   busy: boolean
   plan: (t: Task, target: Target) => void
-  decide: (t: Task, d: Decision) => void
+  onDrop?: () => void // small "streichen" link; left out where it makes no sense
 }) {
   const [picking, setPicking] = useState(false)
   const [date, setDate] = useState(today)
@@ -189,9 +190,11 @@ function CardBody({
           <button disabled={busy} onClick={() => setPicking(true)} className={secondary}>
             Datum wählen
           </button>
-          <button disabled={busy} onClick={() => decide(t, { kind: 'drop' })} className="ml-auto text-xs text-gray-400 underline">
-            streichen
-          </button>
+          {onDrop && (
+            <button disabled={busy} onClick={onDrop} className="ml-auto text-xs text-gray-400 underline">
+              streichen
+            </button>
+          )}
         </div>
       )}
     </div>

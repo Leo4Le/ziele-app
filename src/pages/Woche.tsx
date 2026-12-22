@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
+import DroppedTasks from '../components/DroppedTasks'
 import OverdueStack from '../components/OverdueStack'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
@@ -23,6 +24,7 @@ export default function Woche() {
   const [goals, setGoals] = useState<Goal[]>([])
   const [reviews, setReviews] = useState<WeekReview[]>([])
   const [dayTasks, setDayTasks] = useState<Task[]>([])
+  const [dropped, setDropped] = useState<Task[]>([])
   const [text, setText] = useState('')
   const [goalId, setGoalId] = useState('')
 
@@ -31,7 +33,7 @@ export default function Woche() {
     const months = [monthStart(week), monthStart(addDays(week, 6))]
     const reviewWeeks = [addDays(week, -7), week]
     const weekEnd = addDays(week, 6)
-    const [t, g, r, d] = await Promise.all([
+    const [t, g, r, d, x] = await Promise.all([
       cachedRows<Task>(
         `woche:${week}`,
         'tasks',
@@ -64,13 +66,21 @@ export default function Woche() {
         supabase.from('tasks').select('*').eq('level', 'day').gte('planned_date', week).lte('planned_date', weekEnd).order('planned_date'),
         (r) => r.level === 'day' && r.planned_date! >= week && r.planned_date! <= weekEnd,
       ),
+      // everything dropped (newest first), for "Gestrichen" → Wiederherstellen
+      cachedRows<Task>(
+        'gestrichen',
+        'tasks',
+        supabase.from('tasks').select('*').eq('status', 'dropped').order('updated_at', { ascending: false }).limit(100),
+        (r) => r.status === 'dropped',
+      ),
     ])
-    const failed = [t, g, r, d].find((x) => x.error)
+    const failed = [t, g, r, d, x].find((y) => y.error)
     if (failed) return failed
     setTasks(t.data)
     setGoals(g.data)
     setReviews(r.data)
     setDayTasks(d.data)
+    setDropped(x.data)
     return { error: null }
   }, [week, today])
   const { busy, error, run } = useRunner(load)
@@ -214,6 +224,8 @@ export default function Woche() {
         open={isSunday && !review}
         run={run}
       />
+
+      <DroppedTasks tasks={dropped} today={today} week={thisWeek} busy={busy} onPlan={(t, target) => void run(moveOp(t, target))} />
 
       {!isPast && (
       <form
