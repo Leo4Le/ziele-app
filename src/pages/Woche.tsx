@@ -11,6 +11,7 @@ import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
+import { weekReview } from '../lib/stats'
 import type { Goal, Task, WeekReview } from '../types'
 
 export default function Woche() {
@@ -20,6 +21,7 @@ export default function Woche() {
   const [tasks, setTasks] = useState<Task[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [reviews, setReviews] = useState<WeekReview[]>([])
+  const [dayTasks, setDayTasks] = useState<Task[]>([])
   const [text, setText] = useState('')
   const [goalId, setGoalId] = useState('')
   // ids of carried-over tasks the user un-ticked (default: all selected)
@@ -29,7 +31,8 @@ export default function Woche() {
     await ensureRecurring(today)
     const months = [monthStart(week), monthStart(addDays(week, 6))]
     const reviewWeeks = [addDays(week, -7), week]
-    const [t, g, r] = await Promise.all([
+    const weekEnd = addDays(week, 6)
+    const [t, g, r, d] = await Promise.all([
       cachedRows<Task>(
         `woche:${week}`,
         'tasks',
@@ -55,12 +58,20 @@ export default function Woche() {
         supabase.from('week_reviews').select('*').in('week', reviewWeeks),
         (r) => reviewWeeks.includes(r.week),
       ),
+      // day tasks of this week (all states), for the look back at past weeks
+      cachedRows<Task>(
+        `woche:days:${week}`,
+        'tasks',
+        supabase.from('tasks').select('*').eq('level', 'day').gte('planned_date', week).lte('planned_date', weekEnd).order('planned_date'),
+        (r) => r.level === 'day' && r.planned_date! >= week && r.planned_date! <= weekEnd,
+      ),
     ])
-    const failed = [t, g, r].find((x) => x.error)
+    const failed = [t, g, r, d].find((x) => x.error)
     if (failed) return failed
     setTasks(t.data)
     setGoals(g.data)
     setReviews(r.data)
+    setDayTasks(d.data)
     return { error: null }
   }, [week, today])
   const { busy, error, run } = useRunner(load)
@@ -103,6 +114,9 @@ export default function Woche() {
   const review = reviews.find((r) => r.week === week)
   const lastFocus = reviews.find((r) => r.week === addDays(week, -7))?.next_focus
   const isSunday = today === addDays(week, 6)
+  const isPast = week < thisWeek
+  const past = weekReview([...tasks.filter((t) => t.planned_week === week), ...dayTasks])
+  const when = (t: Task) => (t.level === 'day' ? shortDate(t.planned_date!) : 'Woche')
 
   return (
     <div className="flex flex-col gap-6">
@@ -175,8 +189,40 @@ export default function Woche() {
         </section>
       )}
 
-      {groups.length === 0 && <p className="text-gray-500">Noch keine Aufgaben für diese Woche.</p>}
-      {groups.map((g) => (
+      {isPast && (
+        <section className="flex flex-col gap-3">
+          <p className="text-lg font-semibold">{past.summary}</p>
+          <TaskList
+            tasks={[...past.open, ...past.done]}
+            busy={busy}
+            tags={tags}
+            onOpen={setOpen}
+            onToggle={(t) => void run(toggleOp(t))}
+            onRemove={(t) => void run(removeOp(t))}
+            empty="In dieser Woche war nichts geplant."
+            extra={(t) => (
+              <span className="flex items-center gap-2 text-xs text-gray-500">
+                {when(t)}
+                {t.status === 'open' && (
+                  <span className="rounded-full border border-amber-500 px-1.5 font-semibold text-amber-700 dark:text-amber-400">offen</span>
+                )}
+              </span>
+            )}
+          />
+          {past.moved.length + past.dropped.length > 0 && (
+            <ul className="flex flex-col gap-1 text-sm text-gray-500">
+              {[...past.moved, ...past.dropped].map((t) => (
+                <li key={t.id}>
+                  <span className="line-through">{t.title}</span> · {when(t)} · {t.status === 'moved' ? 'verschoben' : 'gestrichen'}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {!isPast && groups.length === 0 && <p className="text-gray-500">Noch keine Aufgaben für diese Woche.</p>}
+      {!isPast && groups.map((g) => (
         <section key={g.key}>
           <h2 className="mb-1 font-semibold">{g.title}</h2>
           <TaskList
@@ -206,6 +252,7 @@ export default function Woche() {
         run={run}
       />
 
+      {!isPast && (
       <form
         className="flex flex-col gap-2"
         onSubmit={(e) => {
@@ -249,6 +296,7 @@ export default function Woche() {
           </button>
         </div>
       </form>
+      )}
       {open && <TaskDetail task={open} tags={tags} run={run} onClose={() => setOpen(null)} />}
     </div>
   )

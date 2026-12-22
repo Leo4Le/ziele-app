@@ -220,3 +220,8 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 
 1. App öffnen, dann ⚙ → **Automatische Backups**: ein Eintrag mit dem heutigen Datum.
 2. In **Heute** steht einmal pro Woche „Backup speichern?“ → **Speichern** lädt eine Datei herunter, **Später** blendet den Hinweis für 7 Tage aus.
+
+## 29. Neue Wünsche vom 22.12. testen *(nach dem nächsten Deployment)*
+
+1. **Zurückblättern:** In Woche, Monat, Kalender und Rückblick ist der Pfeil ‹ an deinem Kontostart (Dezember 2026 bzw. KW 51) ausgegraut.
+2. **Vergangene Woche:** In **Woche** mit ‹ zu KW 51: oben „x von y erledigt“, erledigte mit Haken, nicht erledigte mit gelbem „offen“, darunter Verschobenes/Gestrichenes.

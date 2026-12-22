@@ -121,9 +121,10 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 ## Wünsche vom 22.12.
 
 - [x] Zurückblättern bis zum Kontostart begrenzen (Woche, Monat, Kalender, Rückblick; Statistik-Zeitraum beginnt frühestens am Kontostart)
-- [ ] Vergangene Wochen: erledigt / offen / verschoben / gestrichen mit Zusammenfassung
+- [x] Vergangene Wochen: erledigt / offen / verschoben / gestrichen mit Zusammenfassung
 - [ ] Überfällige Aufgaben als Kartenstapel neu einplanen (Heute / Diese Woche / Datum, Wischen, Streichen klein)
 - [ ] Gestrichen: Rückgängig-Meldung, Bereich „Gestrichen“ mit Wiederherstellen + neu einplanen, nicht in Statistik/Streaks
 - [ ] Erfolge mit Animationen, zwei Streaks mit Flammen, Rekord „Beste Woche“, Mehrfach-Abzeichen, Abzeichen-Seite, Speicherung in Supabase
 
 - 2026-12-22: Kontostart = `created_at` des Supabase-Users (Berliner Datum), App setzt ihn beim Login (`lib/account.ts`). Rückblick zeigt vor dem ersten abgeschlossenen Monat einen Hinweis statt leerer Karten. „Tag“-Ansicht (Heute) blättert nicht, daher dort nichts zu begrenzen.
+- 2026-12-22: Vergangene Woche = Rückschau statt Planung: Wochen- und Tagesaufgaben der KW, oben „x von y erledigt“ (y = erledigt + offen; verschobene und gestrichene getrennt darunter, nicht als verpasst gezählt). Offene lassen sich noch nachträglich abhaken; Eingabefeld und Verschieben-Abfrage nur in aktuellen/künftigen Wochen.

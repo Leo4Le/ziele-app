@@ -12,6 +12,7 @@ import {
   procrastinationIndex,
   rateByTag,
   streaks,
+  weekReview,
   weeklyRates,
 } from './stats'
 
@@ -194,5 +195,22 @@ describe('rateByTag', () => {
       ['uni', 0.5, 0],
       ['sport', 0, 1],
     ])
+  })
+})
+
+describe('weekReview', () => {
+  it('splits a week into done / open / moved / dropped, summary ignores moved and dropped', () => {
+    const r = weekReview([
+      t({ status: 'done', title: 'a' }),
+      t({ status: 'open', title: 'b' }),
+      t({ status: 'moved', title: 'c' }),
+      t({ status: 'dropped', title: 'd' }),
+      t({ status: 'done', title: 'e' }),
+    ])
+    expect(r.done.map((x) => x.title)).toEqual(['a', 'e'])
+    expect(r.open.map((x) => x.title)).toEqual(['b'])
+    expect(r.moved).toHaveLength(1)
+    expect(r.dropped).toHaveLength(1)
+    expect(r.summary).toBe('2 von 3 erledigt')
   })
 })

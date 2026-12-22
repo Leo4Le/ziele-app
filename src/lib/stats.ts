@@ -144,3 +144,11 @@ export function rateByTag(tasks: Task[], tags: Tag[]) {
     .map((tag) => ({ tag, rate: completionRate(tasks.filter((t) => t.tag_ids?.includes(tag.id))) }))
     .filter((r) => r.rate.total > 0)
 }
+
+/** A past week at a glance: tasks by outcome; moved and dropped are listed but not counted as missed. */
+export function weekReview(tasks: Task[]) {
+  const by = (s: Task['status']) => tasks.filter((t) => t.status === s)
+  const done = by('done')
+  const open = by('open')
+  return { done, open, moved: by('moved'), dropped: by('dropped'), summary: `${done.length} von ${done.length + open.length} erledigt` }
+}
