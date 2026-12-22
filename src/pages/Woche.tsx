@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
+import OverdueStack from '../components/OverdueStack'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import WeekReviewCard from '../components/WeekReviewCard'
@@ -24,8 +25,6 @@ export default function Woche() {
   const [dayTasks, setDayTasks] = useState<Task[]>([])
   const [text, setText] = useState('')
   const [goalId, setGoalId] = useState('')
-  // ids of carried-over tasks the user un-ticked (default: all selected)
-  const [skipped, setSkipped] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     await ensureRecurring(today)
@@ -81,7 +80,6 @@ export default function Woche() {
   const current = tasks.filter((t) => t.planned_week === week && (t.status === 'open' || t.status === 'done'))
   // Carry-over prompt only on the current week, so browsing old weeks doesn't nag.
   const carry = week === thisWeek ? tasks.filter((t) => t.planned_week! < week) : []
-  const selected = carry.filter((t) => !skipped.has(t.id))
 
   function addLines() {
     const rows = text
@@ -146,48 +144,13 @@ export default function Woche() {
         </p>
       )}
 
-      {carry.length > 0 && (
-        <section className="rounded-md border border-amber-300 p-3 dark:border-amber-800">
-          <h2 className="mb-2 font-semibold">Unerledigte Aufgaben in diese Woche verschieben?</h2>
-          <ul className="flex flex-col gap-1">
-            {carry.map((t) => (
-              <li key={t.id} className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id={`c-${t.id}`}
-                  checked={!skipped.has(t.id)}
-                  onChange={() => {
-                    const next = new Set(skipped)
-                    if (next.has(t.id)) next.delete(t.id)
-                    else next.add(t.id)
-                    setSkipped(next)
-                  }}
-                  className="size-4"
-                />
-                <label htmlFor={`c-${t.id}`} className="flex-1">
-                  {t.title} <span className="text-xs text-gray-500">(KW {isoWeek(t.planned_week!)})</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-2 flex flex-wrap gap-4">
-            <button
-              disabled={busy || selected.length === 0}
-              onClick={() => void run(...selected.map((t) => moveOp(t, { planned_week: week })))}
-              className={btn}
-            >
-              Ausgewählte verschieben ({selected.length})
-            </button>
-            <button
-              disabled={busy || selected.length === 0}
-              onClick={() => void run(...selected.map(dropOp))}
-              className="text-sm text-gray-500 disabled:opacity-50"
-            >
-              Ausgewählte streichen
-            </button>
-          </div>
-        </section>
-      )}
+      <OverdueStack
+        tasks={carry}
+        today={today}
+        week={thisWeek}
+        busy={busy}
+        onDecide={(t, d) => void run(d.kind === 'drop' ? dropOp(t) : moveOp(t, d.target))}
+      />
 
       {isPast && (
         <section className="flex flex-col gap-3">

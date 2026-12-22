@@ -225,3 +225,5 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 
 1. **Zurückblättern:** In Woche, Monat, Kalender und Rückblick ist der Pfeil ‹ an deinem Kontostart (Dezember 2026 bzw. KW 51) ausgegraut.
 2. **Vergangene Woche:** In **Woche** mit ‹ zu KW 51: oben „x von y erledigt“, erledigte mit Haken, nicht erledigte mit gelbem „offen“, darunter Verschobenes/Gestrichenes.
+3. **Überfällige Aufgaben:** In **Heute** erscheint ein Kartenstapel „x Aufgaben sind überfällig“. Oberste Karte: **Heute** / **Diese Woche** / **Datum wählen** – die Karte fliegt weg, die nächste rückt nach. Am Handy nach rechts wischen = Heute (grün), nach links = Diese Woche (blau). Antippen der Überschrift zeigt alle als Liste.
+4. **Streichen:** kleines „streichen“ auf der Karte → unten „Aufgabe gestrichen – Rückgängig“.

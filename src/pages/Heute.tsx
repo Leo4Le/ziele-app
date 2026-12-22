@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
 import BackupHint from '../components/BackupHint'
+import OverdueStack, { type Decision } from '../components/OverdueStack'
 import RecapHint from '../components/RecapHint'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
-import { addDays, berlinToday, duration, monday, monthStart, shortDate } from '../lib/dates'
+import { addDays, berlinToday, duration, monday, monthStart } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
@@ -56,10 +57,11 @@ export default function Heute() {
           .from('tasks')
           .select('*')
           .eq('level', 'week')
-          .eq('planned_week', monday(today))
+          // this week's open week tasks (for "Zuordnen") and overdue ones from earlier weeks
+          .lte('planned_week', monday(today))
           .eq('status', 'open')
           .order('created_at'),
-        (r) => r.level === 'week' && r.planned_week === monday(today) && r.status === 'open',
+        (r) => r.level === 'week' && r.planned_week! <= monday(today) && r.status === 'open',
       ),
     ])
     const failed = [t, g, w].find((r) => r.error)
@@ -73,7 +75,12 @@ export default function Heute() {
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)
 
-  const overdue = tasks.filter((t) => t.planned_date! < today)
+  const thisWeek = weekTasks.filter((t) => t.planned_week === monday(today))
+  // overdue day tasks and week tasks of earlier weeks, oldest first
+  const overdue = [...tasks.filter((t) => t.planned_date! < today), ...weekTasks.filter((t) => t.planned_week! < monday(today))].sort(
+    (a, b) => (a.planned_date ?? a.planned_week!).localeCompare(b.planned_date ?? b.planned_week!),
+  )
+  const decide = (t: Task, d: Decision) => void run(d.kind === 'drop' ? dropOp(t) : moveOp(t, d.target))
   const visible = (t: Task) => t.status === 'open' || t.status === 'done'
   // Top 3 of the day (priority = 1) first, otherwise keep the loaded order.
   const todays = tasks
@@ -85,7 +92,7 @@ export default function Heute() {
 
   function addLines() {
     const planned_date = forTomorrow ? tomorrow : today
-    const parent = link.startsWith('w:') ? weekTasks.find((w) => w.id === link.slice(2)) : undefined
+    const parent = link.startsWith('w:') ? thisWeek.find((w) => w.id === link.slice(2)) : undefined
     const goal_id = link.startsWith('g:') ? link.slice(2) : (parent?.goal_id ?? null)
     const rows = text
       .split('\n')
@@ -110,30 +117,7 @@ export default function Heute() {
       )}
       <ErrorBox error={error} />
 
-      {overdue.length > 0 && (
-        <section className="rounded-md border border-amber-300 p-3 dark:border-amber-800">
-          <h2 className="mb-2 font-semibold">Noch offen von früher</h2>
-          <ul className="flex flex-col gap-2">
-            {overdue.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center gap-2">
-                <span className="flex-1">
-                  {t.title} <span className="text-xs text-gray-500">({shortDate(t.planned_date!)})</span>
-                </span>
-                <button
-                  disabled={busy}
-                  onClick={() => void run(moveOp(t, { planned_date: today }))}
-                  className="text-sm text-blue-600 dark:text-blue-400"
-                >
-                  auf heute übernehmen
-                </button>
-                <button disabled={busy} onClick={() => void run(dropOp(t))} className="text-sm text-gray-500">
-                  streichen
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <OverdueStack tasks={overdue} today={today} week={monday(today)} busy={busy} onDecide={decide} />
 
       <TaskList
         tags={tags}
@@ -182,7 +166,7 @@ export default function Heute() {
           onChange={(e) => setText(e.target.value)}
           className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
         />
-        {(goals.length > 0 || weekTasks.length > 0) && (
+        {(goals.length > 0 || thisWeek.length > 0) && (
           <label className="flex items-center gap-2 text-sm">
             Zuordnen
             <select
@@ -200,9 +184,9 @@ export default function Heute() {
                   ))}
                 </optgroup>
               )}
-              {weekTasks.length > 0 && (
+              {thisWeek.length > 0 && (
                 <optgroup label="Wochenaufgabe">
-                  {weekTasks.map((w) => (
+                  {thisWeek.map((w) => (
                     <option key={w.id} value={`w:${w.id}`}>
                       {w.title}
                     </option>
