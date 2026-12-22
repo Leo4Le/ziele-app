@@ -2,6 +2,7 @@ import { CalendarDays, Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { PeriodNav } from '../components/Controls'
+import NewTasksSheet from '../components/NewTasksSheet'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { accountStart } from '../lib/account'
@@ -23,7 +24,6 @@ export default function Monat() {
   const [month, setMonth] = useState(() => monthStart(berlinToday()))
   const [goals, setGoals] = useState<Goal[]>([])
   const [tasks, setTasks] = useState<Task[]>([])
-  const [title, setTitle] = useState('')
 
   const load = useCallback(async () => {
     const g = await cachedRows<Goal>(
@@ -49,13 +49,6 @@ export default function Monat() {
     return t
   }, [month])
   const { busy, error, run } = useRunner(load)
-
-  function add() {
-    if (!title.trim()) return
-    const row = { id: crypto.randomUUID(), title: title.trim(), month }
-    setTitle('')
-    void run(() => write({ table: 'goals', kind: 'insert', rows: [row] }))
-  }
 
   const update = (g: Goal, values: Partial<Goal>) =>
     void run(() => write({ table: 'goals', kind: 'update', id: g.id, values }))
@@ -174,32 +167,7 @@ export default function Monat() {
         })}
       </ul>
 
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          add()
-        }}
-      >
-        <label htmlFor="goal" className="sr-only">
-          Neues Monatsziel
-        </label>
-        <input
-          id="goal"
-          data-shortcut="new"
-          placeholder="Neues Monatsziel"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
-        />
-        <button
-          type="submit"
-          disabled={busy || !title.trim()}
-          className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50"
-        >
-          Hinzufügen
-        </button>
-      </form>
+      <NewTasksSheet run={run} initial="goals" month={month} />
       {goals.length >= 5 && <p className="text-sm text-gray-500">Tipp: 3–5 Ziele pro Monat sind meist genug.</p>}
     </div>
   )

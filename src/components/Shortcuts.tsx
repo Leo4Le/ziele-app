@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router'
 const PAGES = ['/heute', '/woche', '/monat', '/statistik', '/rueckblick']
 const HELP: [string, string][] = [
   ['1 – 5', 'Heute, Woche, Monat, Statistik, Rückblick'],
-  ['n', 'Neue Aufgabe (Eingabefeld der Seite)'],
+  ['n', 'Neue Aufgaben (Fenster öffnen)'],
   ['/', 'Suche'],
   ['?', 'Diese Übersicht'],
 ]
@@ -24,7 +24,7 @@ export default function Shortcuts() {
       const page = PAGES[Number(e.key) - 1]
       if (page) navigate(page)
       else if (e.key === '/') navigate('/suche')
-      else if (e.key === 'n') document.querySelector<HTMLElement>('[data-shortcut=new]')?.focus()
+      else if (e.key === 'n') document.querySelector<HTMLElement>('[data-shortcut=new]')?.click()
       else if (e.key === '?') setHelp(true)
       else return
       e.preventDefault() // e.g. keep "/" and "n" out of the field that just got focus

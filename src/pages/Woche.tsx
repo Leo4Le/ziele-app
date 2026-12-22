@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
 import DroppedTasks from '../components/DroppedTasks'
+import NewTasksSheet from '../components/NewTasksSheet'
 import OverdueStack from '../components/OverdueStack'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
@@ -27,8 +28,6 @@ export default function Woche() {
   const [reviews, setReviews] = useState<WeekReview[]>([])
   const [dayTasks, setDayTasks] = useState<Task[]>([])
   const [dropped, setDropped] = useState<Task[]>([])
-  const [text, setText] = useState('')
-  const [goalId, setGoalId] = useState('')
 
   const load = useCallback(async () => {
     await ensureRecurring(today)
@@ -92,17 +91,6 @@ export default function Woche() {
   const current = tasks.filter((t) => t.planned_week === week && (t.status === 'open' || t.status === 'done'))
   // Carry-over prompt only on the current week, so browsing old weeks doesn't nag.
   const carry = week === thisWeek ? tasks.filter((t) => t.planned_week! < week) : []
-
-  function addLines() {
-    const rows = text
-      .split('\n')
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .map((title) => ({ title, level: 'week' as const, planned_week: week, goal_id: goalId || null }))
-    if (rows.length === 0) return
-    setText('')
-    void run(insertTasksOp(rows))
-  }
 
   // Day task for today; for a future week on its Monday (never in the past).
   const dayFor = today < week ? week : today
@@ -257,51 +245,7 @@ export default function Woche() {
 
       <DroppedTasks tasks={dropped} today={today} week={thisWeek} busy={busy} onPlan={(t, target) => void run(moveOp(t, target))} />
 
-      {!isPast && (
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          addLines()
-        }}
-      >
-        <label htmlFor="week-quick" className="font-semibold">
-          Neue Wochenaufgaben (eine pro Zeile)
-        </label>
-        <textarea
-          id="week-quick"
-          data-shortcut="new"
-          rows={3}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
-        />
-        <div className="flex items-center justify-between gap-2">
-          <label className="flex items-center gap-2 text-sm">
-            Ziel
-            <select
-              value={goalId}
-              onChange={(e) => setGoalId(e.target.value)}
-              className="max-w-48 rounded-md border border-gray-300 bg-transparent px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950"
-            >
-              <option value="">– ohne –</option>
-              {goals.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="submit"
-            disabled={busy || !text.trim()}
-            className="rounded-md bg-blue-600 px-4 py-1.5 font-medium text-white disabled:opacity-50"
-          >
-            Hinzufügen
-          </button>
-        </div>
-      </form>
-      )}
+      <NewTasksSheet run={run} initial="week" week={isPast ? undefined : week} />
       {open && <TaskDetail task={open} tags={tags} run={run} onClose={() => setOpen(null)} />}
     </div>
   )

@@ -222,3 +222,9 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 7. **Gehört zu (Heute, unter dem Eingabefeld):** Auch ganz ohne Ziele sichtbar. „+ Neues Monatsziel …“ bzw. „+ Neue Wochenaufgabe …“ wählen → Namen eingeben → ist sofort ausgewählt. Erledigte Wochenaufgaben stehen nicht mehr in der Liste.
 8. **Kalender** (Monat → Kalenderansicht): Legende oben, Monatsziele rot, Tagesaufgaben blau, am Montag ein gelbes Feld mit der Zahl der Wochenaufgaben; Tag antippen → darunter Tages- und Wochenaufgaben.
 9. Mit „Bewegung reduzieren“: keine Rutsch-Animation, kein Konfetti, Feier nur als schlichte Karte.
+
+## 33. Nachträge vom 22.12. (Teil 3) testen *(nach dem nächsten Deployment)*
+
+1. **Neue Aufgaben:** In Heute, Woche und Monat unten rechts der runde **+**-Knopf → Fenster fährt von unten herein. Zwei Zeilen eintippen, **Morgen** wählen → **Hinzufügen** → beide stehen unter „Für morgen geplant“. **Datum** zeigt ein Datumsfeld, in der Woche ist **Diese Woche** (bzw. die angezeigte KW) vorgewählt, im Monat **Monatsziele**. Antippen des dunklen Hintergrunds schließt das Fenster.
+2. **Fortschritt:** Eine Tagesaufgabe über „Gehört zu“ direkt einem Monatsziel zuordnen und abhaken → im **Monat** steigt der Balken dieses Ziels. Eine Tagesaufgabe, die einer Wochenaufgabe zugeordnet ist, ändert ihn nicht.
+3. **Push-Icon:** Beim nächsten Push zeigt die Statusleiste (Android) einen weißen Kreis mit Haken statt eines weißen Quadrats; in der aufgeklappten Nachricht das blaue App-Icon.

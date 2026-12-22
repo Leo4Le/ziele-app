@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import BackupHint from '../components/BackupHint'
 import OverdueStack, { type Decision } from '../components/OverdueStack'
+import NewTasksSheet from '../components/NewTasksSheet'
 import ProgressRing from '../components/ProgressRing'
 import RecapHint from '../components/RecapHint'
 import StreakFlames from '../components/StreakFlames'
@@ -10,10 +11,10 @@ import TaskList, { ErrorBox } from '../components/TaskList'
 import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, duration, monday, monthStart } from '../lib/dates'
-import { cachedRows, write } from '../lib/offline'
+import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
-import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
+import { dropOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
 import type { Goal, Task } from '../types'
 
 export default function Heute() {
@@ -22,13 +23,8 @@ export default function Heute() {
   const tomorrow = addDays(today, 1)
 
   const [tasks, setTasks] = useState<Task[]>([])
-  const [text, setText] = useState('')
-  const [forTomorrow, setForTomorrow] = useState(false)
-
   const [goals, setGoals] = useState<Goal[]>([])
   const [weekTasks, setWeekTasks] = useState<Task[]>([])
-  // '' | 'g:<goal id>' | 'w:<week task id>'
-  const [link, setLink] = useState('')
 
   const load = useCallback(async () => {
     await ensureRecurring(today)
@@ -78,8 +74,6 @@ export default function Heute() {
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)
 
-  // only open ones: a done week task is nothing to work towards any more
-  const thisWeek = weekTasks.filter((t) => t.planned_week === monday(today) && t.status === 'open')
   // overdue day tasks and week tasks of earlier weeks, oldest first
   const overdue = [...tasks.filter((t) => t.planned_date! < today), ...weekTasks.filter((t) => t.planned_week! < monday(today))].sort(
     (a, b) => (a.planned_date ?? a.planned_week!).localeCompare(b.planned_date ?? b.planned_week!),
@@ -93,34 +87,6 @@ export default function Heute() {
   const topCount = todays.filter((t) => t.priority === 1).length
   const openMinutes = todays.filter((t) => t.status === 'open').reduce((sum, t) => sum + (t.estimate_minutes ?? 0), 0)
   const tomorrows = tasks.filter((t) => t.planned_date === tomorrow && visible(t))
-
-  function addLines() {
-    const planned_date = forTomorrow ? tomorrow : today
-    const parent = link.startsWith('w:') ? thisWeek.find((w) => w.id === link.slice(2)) : undefined
-    const goal_id = link.startsWith('g:') ? link.slice(2) : (parent?.goal_id ?? null)
-    const rows = text
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .map((title) => ({ title, level: 'day' as const, planned_date, goal_id, parent_task_id: parent?.id ?? null }))
-    if (rows.length === 0) return
-    setText('')
-    void run(insertTasksOp(rows))
-  }
-
-  // "Gehört zu": picking "+ Neu…" creates the goal / week task right away and selects it
-  function pickLink(value: string) {
-    if (value !== 'new-goal' && value !== 'new-week') return setLink(value)
-    const title = window.prompt(value === 'new-goal' ? 'Neues Monatsziel' : 'Neue Wochenaufgabe für diese Woche')?.trim()
-    if (!title) return
-    const id = crypto.randomUUID()
-    setLink(`${value === 'new-goal' ? 'g' : 'w'}:${id}`)
-    void run(
-      value === 'new-goal'
-        ? () => write({ table: 'goals', kind: 'insert', rows: [{ id, title, month: monthStart(today) }] })
-        : insertTasksOp([{ id, title, level: 'week', planned_week: monday(today) }]),
-    )
-  }
 
   const toggle = (t: Task) => void run(toggleOp(t))
   const remove = (t: Task) => void run(removeOp(t))
@@ -170,93 +136,13 @@ export default function Heute() {
         }}
       />
 
-      <form
-        className="flex flex-col gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          addLines()
-        }}
-      >
-        <label htmlFor="quick" className="font-semibold">
-          Neue Aufgaben (eine pro Zeile)
-        </label>
-        <textarea
-          id="quick"
-          data-shortcut="new"
-          rows={4}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
-        />
-        <div className="flex flex-col gap-1 text-sm">
-          <label htmlFor="link" className="flex items-center gap-2">
-            Gehört zu
-            <select
-              id="link"
-              aria-describedby="link-hint"
-              value={link}
-              onChange={(e) => pickLink(e.target.value)}
-              className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950"
-            >
-              <option value="">– nichts Bestimmtem –</option>
-              {goals.length > 0 && (
-                <optgroup label="Monatsziel (dieser Monat)">
-                  {goals.map((g) => (
-                    <option key={g.id} value={`g:${g.id}`}>
-                      {g.title}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              {thisWeek.length > 0 && (
-                <optgroup label="Wochenaufgabe (diese Woche, offen)">
-                  {thisWeek.map((w) => (
-                    <option key={w.id} value={`w:${w.id}`}>
-                      {w.title}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-              <optgroup label="Neu anlegen">
-                <option value="new-goal">+ Neues Monatsziel …</option>
-                <option value="new-week">+ Neue Wochenaufgabe …</option>
-              </optgroup>
-            </select>
-          </label>
-          <p id="link-hint" className="text-xs text-gray-500">
-            Monatsziel: Die Aufgaben zählen für dessen Fortschritt. Wochenaufgabe: Sie sind Teilschritte davon (gezählt wird die Wochenaufgabe).
-          </p>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <div role="group" aria-label="Planen für" className="flex rounded-md border border-gray-300 text-sm dark:border-gray-700">
-            {[false, true].map((tmr) => (
-              <button
-                key={String(tmr)}
-                type="button"
-                aria-pressed={forTomorrow === tmr}
-                onClick={() => setForTomorrow(tmr)}
-                className={`px-3 py-1.5 ${forTomorrow === tmr ? 'bg-blue-600 text-white' : ''}`}
-              >
-                {tmr ? 'für morgen' : 'für heute'}
-              </button>
-            ))}
-          </div>
-          <button
-            type="submit"
-            disabled={busy || !text.trim()}
-            className="rounded-md bg-blue-600 px-4 py-1.5 font-medium text-white disabled:opacity-50"
-          >
-            Hinzufügen
-          </button>
-        </div>
-      </form>
-
       {tomorrows.length > 0 && (
         <section>
           <h2 className="mb-2 font-semibold">Für morgen geplant</h2>
           <TaskList tasks={tomorrows} busy={busy} onToggle={toggle} onRemove={remove} tags={tags} onOpen={setOpen} />
         </section>
       )}
+      <NewTasksSheet run={run} initial="today" />
       {open && <TaskDetail task={open} tags={tags} run={run} onClose={() => setOpen(null)} />}
     </div>
   )

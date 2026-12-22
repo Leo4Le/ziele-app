@@ -16,3 +16,8 @@
 @keyframes pop-in {
   from { transform: translateY(-12px) scale(0.9); opacity: 0; }
 }
+
+/* New-tasks sheet slides up from the bottom (NewTasksSheet.tsx); only when motion is not reduced. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}

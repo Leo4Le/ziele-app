@@ -56,8 +56,8 @@ export default function App() {
         <AchievementsProvider>
         <div className="md:flex">
           <Nav />
-          {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
-          <main className="mx-auto w-full max-w-3xl p-4 pb-20 md:pb-4">
+          {/* bottom padding keeps content clear of the fixed bottom nav and the "+" button */}
+          <main className="mx-auto w-full max-w-3xl p-4 pb-36 md:pb-24">
             <SyncBanner />
             <AutoBackup userId={session.user.id} />
             <UndoToast />

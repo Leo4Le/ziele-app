@@ -150,3 +150,13 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-22: Sortierung offen → erledigt steckt in `TaskList` (`openFirst`, stabil, also bleiben z. B. die Top 3 oben); die Rutsch-Animation misst die Zeilenposition vor und nach dem Neuladen (FLIP), ohne Bibliothek.
 - 2026-12-22: „Gehört zu“ ist eine Auswahl unter dem Eingabefeld (kein eigener Dialog); „+ Neu …“ fragt per Eingabefenster nach dem Namen, wie „umbenennen“ im Monat. Hinweis: Der Fortschritt eines Monatsziels zählt weiterhin nur verknüpfte Wochenaufgaben, verknüpfte Tagesaufgaben zeigen nur, wofür sie sind.
 - 2026-12-22: Kalender: Wochenaufgaben stehen als gelbes Feld mit Anzahl am Montag der Woche (ganze Titel passen auf 360 px nicht), Monatsziele als rote Leiste über dem Raster; Farbe ist nie der einzige Hinweis (Legende, Überschriften, Screenreader-Text).
+
+## Nachträge (22.12., Teil 3)
+
+- [x] Ziel-Fortschritt zählt direkt zugeordnete Tagesaufgaben mit
+- [x] Push: monochromes Badge-Icon für die Statusleiste, farbiges App-Icon als großes Bild
+- [x] Neue Aufgaben in eigenem Fenster über einen „+“-Knopf (Heute, Woche, Monat)
+
+- 2026-12-22: Fortschritt eines Monatsziels = Wochenaufgaben + Tagesaufgaben mit `goal_id` und ohne `parent_task_id`. Eine Tagesaufgabe unter einer Wochenaufgabe (auch „→ heute“ aus der Woche) zählt nur über die Wochenaufgabe (Entscheidung des Besitzers). Gilt für Monat, Prognose und „Quote pro Monatsziel“; die Liste im Monat zeigt jetzt „Aufgaben“ (KW bzw. Datum).
+- 2026-12-22: Badge `public/badge-96x96.png` (weiße Silhouette, transparent, Quelle `badge.svg`, im Browser gerendert); Android nutzt davon nur den Alphakanal – das alte Badge war ein volles Quadrat und wurde deshalb als weiße Fläche angezeigt. Großes Bild bleibt das farbige `pwa-192x192.png`.
+- 2026-12-22: `NewTasksSheet` ersetzt die drei Eingabefelder (Heute, Woche, Monat). Ziele: Heute / Morgen / Datum (ab heute) / Woche (die angezeigte, in vergangenen Wochen die aktuelle) / im Monat „Monatsziele“ (angezeigter Monat). „Gehört zu“ lädt offene Ziele und Wochenaufgaben selbst (auch offline aus dem Cache); Wochenaufgaben nur bei Tageszielen. Taste `n` öffnet das Fenster, Tippen auf den Hintergrund oder Escape schließt es. Seiten haben unten mehr Abstand, damit der Knopf nichts verdeckt.

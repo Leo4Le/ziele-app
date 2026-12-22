@@ -80,7 +80,7 @@ Ohne diese Felder funktioniert die Statistik nicht. Deshalb von Anfang an genau 
 ### Regeln
 - **Verschieben** erzeugt eine **neue** Aufgabe in der Zielwoche bzw. am Zieltag. Die alte bekommt `status = moved` und `moved_to_id`. So bleibt nachvollziehbar, was ursprünglich geplant war.
 - **Umsetzungsquote** = `done / (done + open)` in einem Zeitraum. Verschobene **und gestrichene** Aufgaben zählen **nicht** als Fehlschlag, sondern werden separat ausgewiesen (Wunsch vom 22.12.: Streichen ist eine bewusste Entscheidung, kein Versäumnis).
-- Der Fortschritt eines Monatsziels ergibt sich aus den erledigten verknüpften Wochenaufgaben (oder wird manuell auf `done` gesetzt).
+- Der Fortschritt eines Monatsziels ergibt sich aus den erledigten verknüpften Wochenaufgaben **plus den Tagesaufgaben, die direkt dem Ziel zugeordnet sind** (Tagesaufgaben unter einer Wochenaufgabe zählen nicht zusätzlich, keine Doppelzählung) – oder wird manuell auf `done` gesetzt.
 - Alle Datumsberechnungen in Europe/Berlin, nicht in UTC.
 
 ### Sicherheit
@@ -96,8 +96,8 @@ Navigation unten (Handy) bzw. seitlich (PC): **Heute · Woche · Monat · Statis
 
 ### 1. Heute (Tagesplan)
 - Liste der Aufgaben für heute, abhaken mit einem Tipp.
-- **Schnell-Eingabe:** großes Textfeld, **jede Zeile wird eine Aufgabe**. Umschalter „für heute / für morgen“ (für den Abend vor einer Deadline).
-- Optional: Aufgabe einem Monatsziel oder einer Wochenaufgabe zuordnen.
+- **Schnell-Eingabe:** schwebender „+“-Knopf unten rechts (Heute, Woche, Monat; Taste `n`) öffnet ein Fenster (`NewTasksSheet`, am Handy von unten): **jede Zeile wird eine Aufgabe**, Ziel Heute / Morgen / Datum / Woche (im Monat auch „Monatsziele“).
+- Optional „Gehört zu“: Monatsziel (zählt für dessen Fortschritt) oder Wochenaufgabe (Teilschritt), beides auch direkt neu anlegbar.
 - Unerledigtes von gestern wird oben angezeigt mit „auf heute übernehmen“ oder „streichen“.
 
 ### 2. Woche
