@@ -5,6 +5,7 @@ import { countdown, duration } from '../lib/dates'
 import TagChips from './TagChips'
 import { useSwipe } from '../hooks/useSwipe'
 import { confetti } from '../lib/confetti'
+import { tickFeedback } from '../lib/feedback'
 import { openFirst } from '../lib/tasks'
 
 export function ErrorBox({ error }: { error: string }) {
@@ -31,6 +32,7 @@ export default function TaskList(props: {
     if (t.status !== 'done') {
       const r = el.getBoundingClientRect()
       confetti({ x: r.left + 12, y: r.top + r.height / 2 })
+      tickFeedback()
     }
     props.onToggle(t)
   }

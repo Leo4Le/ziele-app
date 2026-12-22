@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { bestWeek, desiredEvents, doneByWeek, flameLevel, perfectStreaks, streakRuns } from './achievements'
+import { bestWeek, celebrateNow, desiredEvents, doneByWeek, flameLevel, perfectStreaks, streakRuns } from './achievements'
 
 let n = 0
 const t = (over: Partial<Task>) =>
@@ -102,5 +102,33 @@ describe('desiredEvents', () => {
 
   it('first goal reached', () => {
     expect(keys([done('2026-12-21')], [{ status: 'done' } as Goal])).toContain('goal-1')
+  })
+})
+
+describe('big moments: day, week, goal done', () => {
+  it('day-all for every perfect day (moved breaks it, dropped ignored), dated by that day', () => {
+    const ev = desiredEvents(
+      [done('2026-12-21'), t({ planned_date: '2026-12-21', status: 'dropped' }), done('2026-12-22'), t({ planned_date: '2026-12-22', status: 'moved' })],
+      [],
+    )
+    expect(ev.filter((e) => e.kind === 'day-all')).toEqual([{ key: 'day-all:2026-12-21', kind: 'day-all', value: 1, when: '2026-12-21' }])
+  })
+
+  it('goal-done per finished goal, with its title and completion day; week-all dated by the Sunday', () => {
+    const goals = [
+      { id: 'g1', title: 'Klausur', status: 'done', completed_at: '2026-12-22T10:00:00Z' },
+      { id: 'g2', title: 'Offen', status: 'open', completed_at: null },
+    ] as Goal[]
+    const ev = desiredEvents([t({ level: 'week', planned_week: '2026-12-21', status: 'done', completed_at: '2026-12-22T09:00:00Z' })], goals)
+    expect(ev.find((e) => e.kind === 'goal-done')).toEqual({ key: 'goal-done:g1', kind: 'goal-done', label: 'Klausur', when: '2026-12-22' })
+    expect(ev.find((e) => e.kind === 'week-all')?.when).toBe('2026-12-27')
+  })
+
+  it('celebrateNow: dated moments only from yesterday on, undated ones always', () => {
+    const today = '2026-12-22'
+    expect(celebrateNow({ key: 'a', kind: 'day-all', when: '2026-12-22' }, today)).toBe(true)
+    expect(celebrateNow({ key: 'a', kind: 'day-all', when: '2026-12-21' }, today)).toBe(true)
+    expect(celebrateNow({ key: 'a', kind: 'day-all', when: '2026-12-20' }, today)).toBe(false)
+    expect(celebrateNow({ key: 'a', kind: 'first' }, today)).toBe(true)
   })
 })

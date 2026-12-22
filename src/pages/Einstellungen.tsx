@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import LocalBackups from '../components/LocalBackups'
 import RecurringManager from '../components/RecurringManager'
+import FeedbackSettings from '../components/FeedbackSettings'
 import TagManager from '../components/TagManager'
 import { ErrorBox } from '../components/TaskList'
 import { csvToTasks, tasksToCsv } from '../lib/backup'
@@ -69,6 +70,7 @@ export default function Einstellungen() {
       <Link to="/benachrichtigungen" className="-mt-3 text-blue-600 dark:text-blue-400">
         <Bell aria-hidden="true" className="inline size-4 align-[-2px]" /> Benachrichtigungen einrichten →
       </Link>
+      <FeedbackSettings />
       <TagManager />
       <RecurringManager />
       <LocalBackups />

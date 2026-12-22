@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { AchievementsContext, type StoredEvent } from '../hooks/useAchievements'
 import { TASKS_CHANGED } from '../hooks/useRunner'
-import { desiredEvents, type AchievementEvent } from '../lib/achievements'
+import { celebrateNow, desiredEvents, type AchievementEvent } from '../lib/achievements'
+import { berlinToday } from '../lib/dates'
 import { cachedRows, currentOwner, SYNCED, write } from '../lib/offline'
 import { fetchAll, supabase } from '../lib/supabase'
 import type { Goal, Task } from '../types'
@@ -44,7 +45,9 @@ export default function AchievementsProvider({ children }: { children: ReactNode
           const { error } = await write({ table: 'achievement_events', kind: 'insert', rows: [row(x)] })
           if (!error) won.push(x)
         }
-        if (won.length) setQueue((q) => [...q, ...won])
+        // old moments (e.g. past days right after an update) are only stored; the first goal shows once, not twice
+        const show = won.filter((x) => celebrateNow(x, berlinToday()) && !(x.kind === 'goal-1' && won.some((y) => y.kind === 'goal-done')))
+        if (show.length) setQueue((q) => [...q, ...show])
       }
       const after = await supabase.from('achievement_events').select('key, kind, value, earned_at')
       if (!after.error && owner === currentOwner()) setData((d) => ({ ...d, events: after.data as StoredEvent[] }))

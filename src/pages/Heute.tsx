@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import BackupHint from '../components/BackupHint'
 import OverdueStack, { type Decision } from '../components/OverdueStack'
+import ProgressRing from '../components/ProgressRing'
 import RecapHint from '../components/RecapHint'
 import StreakFlames from '../components/StreakFlames'
 import TaskDetail from '../components/TaskDetail'
@@ -126,7 +127,10 @@ export default function Heute() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-bold">Heute</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">Heute</h1>
+        <ProgressRing done={todays.filter((t) => t.status === 'done').length} total={todays.length} />
+      </div>
       <StreakFlames />
       <RecapHint />
       <BackupHint />

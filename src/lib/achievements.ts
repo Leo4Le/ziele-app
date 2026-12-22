@@ -1,13 +1,15 @@
 // Streaks, records and badges – computed from tasks/goals (pure). Earned moments are stored as
 // rows in achievement_events (key = what + when), so every device knows what was celebrated.
 import type { Goal, Task } from '../types'
-import { addDays, berlinDateHour, isoWeek, monday } from './dates'
+import { addDays, berlinDateHour, berlinToday, isoWeek, monday, shortDate } from './dates'
 import { dailyDone, streaks } from './stats'
 
 export interface AchievementEvent {
   key: string // unique per user, e.g. 'week-10:2026-12-21'
   kind: string // badge id, e.g. 'week-10'
   value?: number
+  label?: string // shown in the celebration only (e.g. the goal's title), not stored
+  when?: string // Berlin date the moment belongs to; older ones are stored silently (see celebrateNow)
 }
 
 // ---------- streaks ----------
@@ -21,12 +23,8 @@ export const doneStreaks = (tasks: Task[], today: string) => streaks(dailyDone(t
  * Today only counts once it is perfect.
  */
 export function perfectStreaks(tasks: Task[], today: string) {
-  const byDay = new Map<string, Task[]>()
-  for (const t of tasks) {
-    if (t.level !== 'day' || !t.planned_date || t.status === 'dropped' || t.planned_date > today) continue
-    byDay.set(t.planned_date, [...(byDay.get(t.planned_date) ?? []), t])
-  }
-  const days = [...byDay.keys()].sort()
+  const byDay = dayTasksByDate(tasks)
+  const days = [...byDay.keys()].filter((d) => d <= today).sort()
   const perfect = (d: string) => byDay.get(d)!.every((t) => t.status === 'done')
   let longest = 0
   let run = 0
@@ -41,6 +39,16 @@ export function perfectStreaks(tasks: Task[], today: string) {
     else break
   }
   return { current, longest }
+}
+
+/** Day tasks per planned date, without dropped ones (they don't count either way). */
+function dayTasksByDate(tasks: Task[]) {
+  const byDay = new Map<string, Task[]>()
+  for (const t of tasks) {
+    if (t.level !== 'day' || !t.planned_date || t.status === 'dropped') continue
+    byDay.set(t.planned_date, [...(byDay.get(t.planned_date) ?? []), t])
+  }
+  return byDay
 }
 
 /** Flame size/colour step for a streak length: 0 none, 1 (1–2), 2 (3–6), 3 (7–13), 4 (14–29), 5 (30+). */
@@ -113,7 +121,18 @@ export function desiredEvents(tasks: Task[], goals: Goal[]): AchievementEvent[] 
   const planned = new Map<string, Task[]>()
   for (const t of tasks) if (t.level === 'week' && t.planned_week && t.status !== 'dropped') planned.set(t.planned_week, [...(planned.get(t.planned_week) ?? []), t])
   for (const [week, list] of planned) {
-    if (list.every((t) => t.status === 'done')) out.push({ key: `week-all:${week}`, kind: 'week-all', value: list.length })
+    if (list.every((t) => t.status === 'done')) out.push({ key: `week-all:${week}`, kind: 'week-all', value: list.length, when: addDays(week, 6) })
+  }
+
+  // a day on which every day task was done (same rule as the perfect streak)
+  for (const [date, list] of dayTasksByDate(tasks)) {
+    if (list.every((t) => t.status === 'done')) out.push({ key: `day-all:${date}`, kind: 'day-all', value: list.length, when: date })
+  }
+
+  // every finished monthly goal (the 'goal-1' badge above only counts the first)
+  for (const g of goals) {
+    if (g.status === 'done' && g.completed_at)
+      out.push({ key: `goal-done:${g.id}`, kind: 'goal-done', label: g.title, when: berlinDateHour(g.completed_at).date })
   }
 
   // streak of 7: +1 for every full 7 days of a run
@@ -148,6 +167,12 @@ export const BADGES: Badge[] = [
   { kind: 'night-owl', title: 'Nachteule', how: 'Nach 23 Uhr etwas erledigen' },
 ]
 
+/** Big moments get the large celebration. */
+export const BIG = ['day-all', 'week-all', 'goal-done']
+
+/** Celebrate only what belongs to yesterday or later; older moments (e.g. right after an update) are stored silently. */
+export const celebrateNow = (e: AchievementEvent, today: string) => !e.when || e.when >= addDays(today, -1)
+
 /** The celebration text for a freshly earned event. */
 export function celebrate(e: AchievementEvent) {
   const week = e.key.split(':')[1]
@@ -159,7 +184,11 @@ export function celebrate(e: AchievementEvent) {
     case 'week-10':
       return `Starke Woche: schon ${e.value} Aufgaben erledigt!`
     case 'week-all':
-      return 'Alle Wochenaufgaben erledigt!'
+      return 'Woche geschafft! Alle Wochenaufgaben erledigt.'
+    case 'day-all':
+      return e.when === berlinToday() ? 'Tag geschafft! Alles für heute erledigt.' : `Tag geschafft! Alles für den ${shortDate(e.when!)} erledigt.`
+    case 'goal-done':
+      return `Monatsziel erreicht: ${e.label}!`
     case 'streak-7':
       return `${e.value} Tage am Stück – weiter so!`
     case 'best-week':
