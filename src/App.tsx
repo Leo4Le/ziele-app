@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import AchievementsProvider from './components/AchievementsProvider'
 import AutoBackup from './components/AutoBackup'
 import ErrorBoundary from './components/ErrorBoundary'
 import Nav from './components/Nav'
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <div className="min-h-dvh bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100">
       {session ? (
+        <AchievementsProvider>
         <div className="md:flex">
           <Nav />
           {/* pb-20 keeps content clear of the fixed bottom nav on phones */}
@@ -114,6 +116,7 @@ export default function App() {
             </ErrorBoundary>
           </main>
         </div>
+        </AchievementsProvider>
       ) : (
         <Login />
       )}

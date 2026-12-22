@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import BackupHint from '../components/BackupHint'
 import OverdueStack, { type Decision } from '../components/OverdueStack'
 import RecapHint from '../components/RecapHint'
+import StreakFlames from '../components/StreakFlames'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useTags } from '../hooks/useTags'
@@ -110,6 +111,7 @@ export default function Heute() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Heute</h1>
+      <StreakFlames />
       <RecapHint />
       <BackupHint />
       {openMinutes > 0 && (

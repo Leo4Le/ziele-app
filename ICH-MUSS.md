@@ -228,3 +228,17 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 3. **Überfällige Aufgaben:** In **Heute** erscheint ein Kartenstapel „x Aufgaben sind überfällig“. Oberste Karte: **Heute** / **Diese Woche** / **Datum wählen** – die Karte fliegt weg, die nächste rückt nach. Am Handy nach rechts wischen = Heute (grün), nach links = Diese Woche (blau). Antippen der Überschrift zeigt alle als Liste.
 4. **Streichen:** kleines „streichen“ auf der Karte → unten „Aufgabe gestrichen – Rückgängig“.
 5. **Gestrichen:** In **Woche** unten „Gestrichen (n)“ aufklappen → **Wiederherstellen** → Heute / Diese Woche / Datum wählen. Die Aufgabe taucht dort wieder auf.
+
+## 30. Migration 004 ausführen *(Supabase, WICHTIG – blockiert das Hochladen der Erfolge)*
+
+1. Datei `supabase/migrations/004_achievements.sql` öffnen → alles kopieren.
+2. Supabase → **SQL Editor** → **New query** → einfügen → **Run** („Success“).
+3. Schreib mir „Migration 004 ausgeführt“ – dann prüfe ich RLS und lade die Erfolge hoch.
+
+## 31. Erfolge und Streaks testen *(nach Migration 004 und dem nächsten Deployment)*
+
+1. **Heute:** oben zwei Flammen – orange „Streak“ (Tage mit mind. einer erledigten Aufgabe), blau-gold „perfekt“ (Tage, an denen alle Tagesaufgaben erledigt waren). Sie werden ab 3/7/14/30 Tagen größer.
+2. Beim ersten Öffnen nach dem Update kommt **keine** Animationsflut – bisherige Erfolge werden still eingetragen.
+3. Die erste erledigte Aufgabe einer neuen Woche (z. B. am Montag) zeigt oben kurz „Glückwunsch, erste Aufgabe diese Woche geschafft!“ mit Konfetti. Am anderen Gerät kommt die Meldung danach **nicht** noch einmal.
+4. **Statistik** ganz unten: „Erfolge“ mit Beste Woche, längsten Streaks und allen Abzeichen (farbig mit Datum und ×Anzahl bzw. grau mit Hinweis).
+5. Mit „Bewegung reduzieren“ (iPhone: Einstellungen → Bedienungshilfen → Bewegung) kommt nur die Meldung, ohne Konfetti und Animation.

@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Pill } from '../components/Controls'
-import Achievements from '../components/Achievements'
+import Badges from '../components/Badges'
 import Heatmap from '../components/Heatmap'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
@@ -206,7 +206,7 @@ export default function Statistik() {
         </section>
       )}
 
-      <Achievements />
+      <Badges />
     </div>
   )
 }

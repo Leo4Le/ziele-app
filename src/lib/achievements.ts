@@ -1,56 +1,173 @@
-// Badges computed from existing data (nothing stored). Pure, tested in achievements.test.ts.
+// Streaks, records and badges – computed from tasks/goals (pure). Earned moments are stored as
+// rows in achievement_events (key = what + when), so every device knows what was celebrated.
 import type { Goal, Task } from '../types'
-import { berlinDateHour } from './dates'
+import { addDays, berlinDateHour, isoWeek, monday } from './dates'
 import { dailyDone, streaks } from './stats'
 
-export interface Achievement {
-  id: string
-  icon: string
-  title: string
-  description: string
-  earned: boolean
-  progress: number // 0…1 towards earning it
+export interface AchievementEvent {
+  key: string // unique per user, e.g. 'week-10:2026-12-21'
+  kind: string // badge id, e.g. 'week-10'
+  value?: number
 }
 
-const count = (n: number, goal: number) => ({ earned: n >= goal, progress: Math.min(1, n / goal) })
-const flag = (earned: boolean) => ({ earned, progress: earned ? 1 : 0 })
+// ---------- streaks ----------
 
-/** Days on which every (non-moved) day task of a kind was done, with at least `min` of them. */
-function fullDays(tasks: Task[], min: number) {
+/** Normal streak: consecutive days with ≥ 1 completed task (today may still be empty). */
+export const doneStreaks = (tasks: Task[], today: string) => streaks(dailyDone(tasks), today)
+
+/**
+ * Perfect streak: consecutive days on which every day task of the day was done. A task moved away
+ * from the day makes it imperfect, dropped ones don't count, days without day tasks are skipped.
+ * Today only counts once it is perfect.
+ */
+export function perfectStreaks(tasks: Task[], today: string) {
   const byDay = new Map<string, Task[]>()
   for (const t of tasks) {
-    if (t.level !== 'day' || t.status === 'moved' || !t.planned_date) continue
+    if (t.level !== 'day' || !t.planned_date || t.status === 'dropped' || t.planned_date > today) continue
     byDay.set(t.planned_date, [...(byDay.get(t.planned_date) ?? []), t])
   }
-  return [...byDay.values()].filter((day) => day.length >= min && day.every((t) => t.status === 'done')).length
+  const days = [...byDay.keys()].sort()
+  const perfect = (d: string) => byDay.get(d)!.every((t) => t.status === 'done')
+  let longest = 0
+  let run = 0
+  for (const d of days) {
+    if (perfect(d)) longest = Math.max(longest, ++run)
+    else if (d !== today) run = 0
+  }
+  let current = 0
+  for (const d of [...days].reverse()) {
+    if (perfect(d)) current++
+    else if (d === today) continue // today not finished yet
+    else break
+  }
+  return { current, longest }
 }
 
-export function achievements(tasks: Task[], goals: Goal[], today: string): Achievement[] {
-  const done = tasks.filter((t) => t.status === 'done' && t.completed_at)
-  const hours = done.map((t) => berlinDateHour(t.completed_at!).hour)
-  const longest = streaks(dailyDone(tasks), today).longest
-  const goalsDone = goals.filter((g) => g.status === 'done').length
-  const top = tasks.filter((t) => t.priority === 1)
+/** Flame size/colour step for a streak length: 0 none, 1 (1–2), 2 (3–6), 3 (7–13), 4 (14–29), 5 (30+). */
+export const flameLevel = (days: number) => (days >= 30 ? 5 : days >= 14 ? 4 : days >= 7 ? 3 : days >= 3 ? 2 : days >= 1 ? 1 : 0)
 
-  return [
-    { id: 'done-1', icon: '✅', title: 'Der Anfang', description: 'Erste Aufgabe erledigt', ...count(done.length, 1) },
-    { id: 'done-10', icon: '🔟', title: 'In Fahrt', description: '10 Aufgaben erledigt', ...count(done.length, 10) },
-    { id: 'done-100', icon: '💯', title: 'Hundert', description: '100 Aufgaben erledigt', ...count(done.length, 100) },
-    { id: 'done-500', icon: '🏆', title: 'Maschine', description: '500 Aufgaben erledigt', ...count(done.length, 500) },
-    { id: 'streak-3', icon: '🔥', title: 'Dranbleiben', description: '3 Tage am Stück etwas erledigt', ...count(longest, 3) },
-    { id: 'streak-7', icon: '📆', title: 'Eine Woche', description: '7 Tage am Stück etwas erledigt', ...count(longest, 7) },
-    { id: 'streak-30', icon: '🌟', title: 'Ein Monat', description: '30 Tage am Stück etwas erledigt', ...count(longest, 30) },
-    { id: 'goal-1', icon: '🎯', title: 'Ziel erreicht', description: 'Erstes Monatsziel erreicht', ...count(goalsDone, 1) },
-    { id: 'goal-10', icon: '🏔️', title: 'Zielstrebig', description: '10 Monatsziele erreicht', ...count(goalsDone, 10) },
-    {
-      id: 'perfect-day',
-      icon: '✨',
-      title: 'Perfekter Tag',
-      description: 'Alle Tagesaufgaben eines Tages erledigt (mind. 3)',
-      ...flag(fullDays(tasks, 3) > 0),
-    },
-    { id: 'top-3', icon: '⭐', title: 'Top 3 geschafft', description: 'Alle drei Top-Aufgaben eines Tages erledigt', ...flag(fullDays(top, 3) > 0) },
-    { id: 'early-bird', icon: '🌅', title: 'Frühaufsteher', description: 'Zwischen 4 und 7 Uhr etwas erledigt', ...flag(hours.some((h) => h >= 4 && h < 7)) },
-    { id: 'night-owl', icon: '🦉', title: 'Nachteule', description: 'Nach 23 Uhr etwas erledigt', ...flag(hours.some((h) => h >= 23)) },
-  ]
+// ---------- weeks ----------
+
+/** Completed tasks per ISO week (Monday), by the Berlin date they were ticked off. */
+export function doneByWeek(tasks: Task[]) {
+  const m = new Map<string, number>()
+  for (const t of tasks) {
+    if (t.status !== 'done' || !t.completed_at) continue
+    const w = monday(berlinDateHour(t.completed_at).date)
+    m.set(w, (m.get(w) ?? 0) + 1)
+  }
+  return m
+}
+
+/** Week with the most completions (earliest wins a tie). */
+export function bestWeek(tasks: Task[]) {
+  let best: { week: string; count: number } | null = null
+  for (const [week, count] of [...doneByWeek(tasks)].sort(([a], [b]) => a.localeCompare(b))) {
+    if (!best || count > best.count) best = { week, count }
+  }
+  return best
+}
+
+/** Runs of consecutive days ('YYYY-MM-DD', any order). */
+export function streakRuns(days: string[]) {
+  const sorted = [...new Set(days)].sort()
+  const runs: { start: string; length: number }[] = []
+  for (const d of sorted) {
+    const last = runs[runs.length - 1]
+    if (last && addDays(last.start, last.length) === d) last.length++
+    else runs.push({ start: d, length: 1 })
+  }
+  return runs
+}
+
+// ---------- events ----------
+
+/** Every moment the data says was earned. Deterministic keys, so storing them is idempotent. */
+export function desiredEvents(tasks: Task[], goals: Goal[]): AchievementEvent[] {
+  const out: AchievementEvent[] = []
+  const done = tasks.filter((t) => t.status === 'done' && t.completed_at)
+  const once = (kind: string, ok: boolean, value?: number) => ok && out.push({ key: kind, kind, value })
+
+  once('first', done.length >= 1)
+  for (const n of [10, 50, 100]) once(`total-${n}`, done.length >= n, n)
+  once('goal-1', goals.some((g) => g.status === 'done'))
+  const hours = done.map((t) => berlinDateHour(t.completed_at!).hour)
+  once('early-bird', hours.some((h) => h >= 4 && h < 7))
+  once('night-owl', hours.some((h) => h >= 23))
+  // top 3: a day whose three priority-1 day tasks were all done
+  const tops = new Map<string, Task[]>()
+  for (const t of tasks) if (t.priority === 1 && t.level === 'day' && t.planned_date && t.status !== 'dropped') tops.set(t.planned_date, [...(tops.get(t.planned_date) ?? []), t])
+  once('top-3', [...tops.values()].some((d) => d.length >= 3 && d.every((t) => t.status === 'done')))
+
+  // per week (by completion date)
+  const weeks = [...doneByWeek(tasks)].sort(([a], [b]) => a.localeCompare(b))
+  let record = 0
+  for (const [week, count] of weeks) {
+    out.push({ key: `week-first:${week}`, kind: 'week-first' })
+    if (count >= 10) out.push({ key: `week-10:${week}`, kind: 'week-10', value: count })
+    if (record > 0 && count > record) out.push({ key: `best-week:${week}`, kind: 'best-week', value: count })
+    record = Math.max(record, count)
+  }
+
+  // all week tasks of a planned week done; a moved one prevents it, dropped ones don't count
+  const planned = new Map<string, Task[]>()
+  for (const t of tasks) if (t.level === 'week' && t.planned_week && t.status !== 'dropped') planned.set(t.planned_week, [...(planned.get(t.planned_week) ?? []), t])
+  for (const [week, list] of planned) {
+    if (list.every((t) => t.status === 'done')) out.push({ key: `week-all:${week}`, kind: 'week-all', value: list.length })
+  }
+
+  // streak of 7: +1 for every full 7 days of a run
+  for (const run of streakRuns([...dailyDone(tasks).keys()])) {
+    for (let k = 1; k <= Math.floor(run.length / 7); k++) out.push({ key: `streak-7:${run.start}:${k}`, kind: 'streak-7', value: k * 7 })
+  }
+  return out
+}
+
+// ---------- badges ----------
+
+export interface Badge {
+  kind: string
+  icon: string
+  title: string
+  how: string // shown while locked
+  repeatable?: boolean
+}
+
+export const BADGES: Badge[] = [
+  { kind: 'first', icon: '✅', title: 'Der Anfang', how: 'Erste Aufgabe erledigen' },
+  { kind: 'total-10', icon: '🔟', title: 'In Fahrt', how: '10 Aufgaben erledigen' },
+  { kind: 'total-50', icon: '🎖️', title: 'Fünfzig', how: '50 Aufgaben erledigen' },
+  { kind: 'total-100', icon: '💯', title: 'Hundert', how: '100 Aufgaben erledigen' },
+  { kind: 'week-first', icon: '🌱', title: 'Wochenstart', how: 'In einer Woche die erste Aufgabe erledigen', repeatable: true },
+  { kind: 'week-10', icon: '📦', title: 'Starke Woche', how: 'Mindestens 10 Aufgaben in einer Woche erledigen', repeatable: true },
+  { kind: 'week-all', icon: '🧹', title: 'Woche fertig', how: 'Alle Wochenaufgaben einer Woche erledigen (keine verschoben)', repeatable: true },
+  { kind: 'streak-7', icon: '🔥', title: '7-Tage-Streak', how: '7 Tage am Stück etwas erledigen (je 7 weitere Tage +1)', repeatable: true },
+  { kind: 'best-week', icon: '🏆', title: 'Neuer Wochenrekord', how: 'Mehr Aufgaben in einer Woche erledigen als in jeder Woche davor', repeatable: true },
+  { kind: 'goal-1', icon: '🎯', title: 'Ziel erreicht', how: 'Ein Monatsziel als erledigt markieren' },
+  { kind: 'top-3', icon: '⭐', title: 'Top 3 geschafft', how: 'Alle drei Top-Aufgaben eines Tages erledigen' },
+  { kind: 'early-bird', icon: '🌅', title: 'Frühaufsteher', how: 'Zwischen 4 und 7 Uhr etwas erledigen' },
+  { kind: 'night-owl', icon: '🦉', title: 'Nachteule', how: 'Nach 23 Uhr etwas erledigen' },
+]
+
+/** The celebration text for a freshly earned event. */
+export function celebrate(e: AchievementEvent) {
+  const week = e.key.split(':')[1]
+  switch (e.kind) {
+    case 'first':
+      return 'Glückwunsch, deine erste Aufgabe ist geschafft!'
+    case 'week-first':
+      return 'Glückwunsch, erste Aufgabe diese Woche geschafft!'
+    case 'week-10':
+      return `Starke Woche: schon ${e.value} Aufgaben erledigt!`
+    case 'week-all':
+      return 'Alle Wochenaufgaben erledigt!'
+    case 'streak-7':
+      return `${e.value} Tage am Stück – weiter so!`
+    case 'best-week':
+      return `Neuer Rekord: KW ${isoWeek(week)} mit ${e.value} erledigten Aufgaben!`
+    default: {
+      const b = BADGES.find((x) => x.kind === e.kind)
+      return b ? `Abzeichen freigeschaltet: ${b.title}` : 'Neues Abzeichen!'
+    }
+  }
 }

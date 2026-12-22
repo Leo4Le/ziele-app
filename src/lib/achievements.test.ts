@@ -1,49 +1,106 @@
 import { describe, expect, it } from 'vitest'
 import type { Goal, Task } from '../types'
-import { achievements } from './achievements'
+import { bestWeek, desiredEvents, doneByWeek, flameLevel, perfectStreaks, streakRuns } from './achievements'
 
+let n = 0
 const t = (over: Partial<Task>) =>
-  ({ id: crypto.randomUUID(), title: 'x', level: 'day', status: 'open', priority: null, completed_at: null, ...over }) as Task
-const earned = (tasks: Task[], goals: Goal[] = []) =>
-  achievements(tasks, goals, '2026-12-21')
-    .filter((a) => a.earned)
-    .map((a) => a.id)
+  ({ id: `t${++n}`, title: 'x', level: 'day', status: 'open', priority: null, completed_at: null, planned_date: null, planned_week: null, ...over }) as Task
+// done on a Berlin day at 10:00
+const done = (date: string, over: Partial<Task> = {}) => t({ status: 'done', planned_date: date, completed_at: `${date}T09:00:00Z`, ...over })
+const keys = (tasks: Task[], goals: Goal[] = []) => desiredEvents(tasks, goals).map((e) => e.key)
 
-describe('achievements', () => {
-  it('nothing without done tasks', () => {
-    expect(earned([t({})])).toEqual([])
-  })
-
-  it('first done, early bird (before 7:00 Berlin) and night owl (from 23:00 Berlin)', () => {
+describe('perfectStreaks', () => {
+  const today = '2026-12-22'
+  it('counts days where every day task was done; days without day tasks do not break it', () => {
     const tasks = [
-      t({ status: 'done', planned_date: '2026-12-21', completed_at: '2026-12-21T05:30:00Z' }), // 06:30 Berlin
-      t({ status: 'done', planned_date: '2026-12-20', completed_at: '2026-12-20T22:15:00Z' }), // 23:15 Berlin
+      done('2026-12-18'),
+      done('2026-12-19'),
+      // 20th: nothing planned → skipped
+      done('2026-12-21'),
+      done('2026-12-21'),
+      t({ planned_date: '2026-12-22' }), // today still open: today does not count yet, streak continues
     ]
-    expect(earned(tasks)).toEqual(expect.arrayContaining(['done-1', 'early-bird', 'night-owl']))
-    expect(earned(tasks)).not.toContain('done-10')
+    expect(perfectStreaks(tasks, today)).toEqual({ current: 3, longest: 3 })
   })
 
-  it('perfect day needs ≥ 3 day tasks of one day, all done; moved ones do not count', () => {
-    const day = (status: Task['status']) => t({ status, planned_date: '2026-12-21', completed_at: '2026-12-21T10:00:00Z' })
-    expect(earned([day('done'), day('done'), day('done'), day('moved')])).toContain('perfect-day')
-    expect(earned([day('done'), day('done'), day('open')])).not.toContain('perfect-day')
-    expect(earned([day('done'), day('done')])).not.toContain('perfect-day')
+  it('a moved task breaks the day, a dropped one does not count', () => {
+    expect(perfectStreaks([done('2026-12-21'), t({ planned_date: '2026-12-21', status: 'moved' })], today).current).toBe(0)
+    expect(perfectStreaks([done('2026-12-21'), t({ planned_date: '2026-12-21', status: 'dropped' })], today).current).toBe(1)
   })
 
-  it('top 3 done = three priority-1 day tasks of one day, all done', () => {
-    const top = () => t({ status: 'done', priority: 1, planned_date: '2026-12-21', completed_at: '2026-12-21T10:00:00Z' })
-    expect(earned([top(), top(), top()])).toContain('top-3')
+  it('an unfinished past day breaks it; today counts once all is done', () => {
+    const tasks = [done('2026-12-19'), t({ planned_date: '2026-12-20' }), done('2026-12-21'), done('2026-12-22')]
+    expect(perfectStreaks(tasks, today)).toEqual({ current: 2, longest: 2 })
+  })
+})
+
+describe('flameLevel', () => {
+  it.each([
+    [0, 0],
+    [1, 1],
+    [2, 1],
+    [3, 2],
+    [7, 3],
+    [14, 4],
+    [30, 5],
+  ])('%i days → level %i', (d, l) => expect(flameLevel(d)).toBe(l))
+})
+
+describe('weeks and streak runs', () => {
+  it('doneByWeek uses the Berlin completion week', () => {
+    const m = doneByWeek([done('2026-12-21'), done('2026-12-27'), t({ status: 'done', completed_at: '2026-12-27T23:30:00Z' })]) // last = Mo 28.12. Berlin
+    expect(m).toEqual(new Map([['2026-12-21', 2], ['2026-12-28', 1]]))
   })
 
-  it('streak and first goal', () => {
-    const tasks = ['2026-12-19', '2026-12-20', '2026-12-21'].map((d) =>
-      t({ status: 'done', planned_date: d, completed_at: `${d}T10:00:00Z` }),
-    )
-    expect(earned(tasks, [{ status: 'done' } as Goal])).toEqual(expect.arrayContaining(['streak-3', 'goal-1']))
+  it('streakRuns finds runs of consecutive days', () => {
+    expect(streakRuns(['2026-12-01', '2026-12-02', '2026-12-04', '2026-12-05', '2026-12-06'])).toEqual([
+      { start: '2026-12-01', length: 2 },
+      { start: '2026-12-04', length: 3 },
+    ])
   })
 
-  it('reports progress towards unearned milestones', () => {
-    const a = achievements([t({ status: 'done', completed_at: '2026-12-21T10:00:00Z' })], [], '2026-12-21')
-    expect(a.find((x) => x.id === 'done-10')).toMatchObject({ earned: false, progress: 0.1 })
+  it('bestWeek is the week with the most completions (earliest on a tie)', () => {
+    expect(bestWeek([done('2026-12-14'), done('2026-12-21'), done('2026-12-22')])).toEqual({ week: '2026-12-21', count: 2 })
+    expect(bestWeek([])).toBeNull()
+  })
+})
+
+describe('desiredEvents', () => {
+  it('nothing without completions', () => {
+    expect(keys([t({ planned_date: '2026-12-21' })])).toEqual([])
+  })
+
+  it('first task, first task of each week, totals', () => {
+    const tasks = Array.from({ length: 10 }, (_, i) => done(i < 9 ? '2026-12-21' : '2026-12-28'))
+    expect(keys(tasks)).toEqual(expect.arrayContaining(['first', 'total-10', 'week-first:2026-12-21', 'week-first:2026-12-28']))
+    expect(keys(tasks)).not.toContain('total-50')
+  })
+
+  it('≥ 10 in a week, repeatable per week', () => {
+    const tasks = Array.from({ length: 10 }, () => done('2026-12-22'))
+    expect(keys(tasks)).toContain('week-10:2026-12-21')
+  })
+
+  it('all week tasks done – a moved one prevents it, a dropped one does not count', () => {
+    const wk = (status: Task['status']) =>
+      t({ level: 'week', planned_week: '2026-12-21', status, completed_at: status === 'done' ? '2026-12-22T09:00:00Z' : null })
+    expect(keys([wk('done'), wk('done'), wk('dropped')])).toContain('week-all:2026-12-21')
+    expect(keys([wk('done'), wk('moved')])).not.toContain('week-all:2026-12-21')
+    expect(keys([wk('done'), wk('open')])).not.toContain('week-all:2026-12-21')
+  })
+
+  it('streak of 7: +1 for every 7 days of a run', () => {
+    const days = Array.from({ length: 15 }, (_, i) => `2026-12-${String(1 + i).padStart(2, '0')}`)
+    const k = keys(days.map((d) => done(d)))
+    expect(k.filter((x) => x.startsWith('streak-7:'))).toEqual(['streak-7:2026-12-01:1', 'streak-7:2026-12-01:2'])
+  })
+
+  it('record week only when an earlier record is beaten', () => {
+    const k = keys([done('2026-12-14'), done('2026-12-21'), done('2026-12-22'), done('2026-12-28')])
+    expect(k.filter((x) => x.startsWith('best-week'))).toEqual(['best-week:2026-12-21'])
+  })
+
+  it('first goal reached', () => {
+    expect(keys([done('2026-12-21')], [{ status: 'done' } as Goal])).toContain('goal-1')
   })
 })

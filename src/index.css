@@ -11,3 +11,8 @@
   .check-pop:checked { animation: check-pop 250ms ease-out; }
   .check-pop + label span { transition: color 200ms; }
 }
+
+/* Celebration card (Celebration.tsx); only used when motion is not reduced. */
+@keyframes pop-in {
+  from { transform: translateY(-12px) scale(0.9); opacity: 0; }
+}

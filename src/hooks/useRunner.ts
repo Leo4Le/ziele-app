@@ -4,6 +4,9 @@ import { SYNCED } from '../lib/offline'
 type Result = { error: { message: string } | null }
 export type Op = () => PromiseLike<Result>
 
+/** Window event after every run() – lets achievements re-check without each page knowing. */
+export const TASKS_CHANGED = 'tasks-changed'
+
 /**
  * `load` fetches and stores data, returning Supabase's { error }. It runs on mount, whenever
  * `load` changes (keep it in useCallback) and after offline sync.
@@ -43,6 +46,7 @@ export function useRunner(load: Op) {
     }
     await reload()
     setBusy(false)
+    window.dispatchEvent(new Event(TASKS_CHANGED))
   }
 
   return { busy, error, run }
