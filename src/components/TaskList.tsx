@@ -1,10 +1,11 @@
 import { AlarmClock, Ellipsis, ListChecks, StickyNote, X } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Tag, Task } from '../types'
 import { countdown, duration } from '../lib/dates'
 import TagChips from './TagChips'
 import { useSwipe } from '../hooks/useSwipe'
 import { confetti } from '../lib/confetti'
+import { openFirst } from '../lib/tasks'
 
 export function ErrorBox({ error }: { error: string }) {
   if (!error) return null
@@ -33,11 +34,13 @@ export default function TaskList(props: {
     }
     props.onToggle(t)
   }
-  if (props.tasks.length === 0) return props.empty ? <p className="text-gray-500">{props.empty}</p> : null
+  const tasks = openFirst(props.tasks)
+  const list = useSlide()
+  if (tasks.length === 0) return props.empty ? <p className="text-gray-500">{props.empty}</p> : null
   return (
-    <ul className="flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
-      {props.tasks.map((t) => (
-        <Row key={t.id} onRight={(el) => !props.busy && toggle(t, el)} onLeft={() => !props.busy && props.onRemove(t)}>
+    <ul ref={list} className="relative flex flex-col divide-y divide-gray-200 dark:divide-gray-800">
+      {tasks.map((t) => (
+        <Row key={t.id} id={t.id} onRight={(el) => !props.busy && toggle(t, el)} onLeft={() => !props.busy && props.onRemove(t)}>
           <input
             type="checkbox"
             id={`t-${t.id}`}
@@ -108,11 +111,30 @@ function Countdown({ deadline }: { deadline: string }) {
 }
 
 /** Task row: swipe right = done/undone, swipe left = delete (with undo). */
-function Row({ children, onRight, onLeft }: { children: ReactNode; onRight: (el: Element) => void; onLeft: () => void }) {
+function Row({ id, children, onRight, onLeft }: { id: string; children: ReactNode; onRight: (el: Element) => void; onLeft: () => void }) {
   const swipe = useSwipe(onRight, onLeft)
   return (
-    <li {...swipe} className="flex touch-pan-y items-center gap-3 bg-white py-2 dark:bg-gray-950">
+    <li data-id={id} {...swipe} className="flex touch-pan-y items-center gap-3 bg-white py-2 dark:bg-gray-950">
       {children}
     </li>
   )
+}
+
+/** Rows slide to their new place when the order changes (e.g. a done task sinks to the end). */
+function useSlide() {
+  const ref = useRef<HTMLUListElement>(null)
+  const tops = useRef(new Map<string, number>())
+  useLayoutEffect(() => {
+    if (!ref.current) return
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    for (const li of ref.current.children as HTMLCollectionOf<HTMLElement>) {
+      const id = li.dataset.id!
+      const before = tops.current.get(id)
+      // offsetTop is relative to the list, so page scrolling doesn't count as a move
+      if (!reduce && before !== undefined && before !== li.offsetTop)
+        li.animate([{ transform: `translateY(${before - li.offsetTop}px)` }, { transform: 'none' }], { duration: 300, easing: 'ease-out' })
+      tops.current.set(id, li.offsetTop)
+    }
+  })
+  return ref
 }

@@ -8,6 +8,7 @@ import { accountStart } from '../lib/account'
 import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
 import { goalForecast, goalProgress } from '../lib/stats'
 import { cachedRows, write } from '../lib/offline'
+import { openFirst } from '../lib/tasks'
 import { supabase } from '../lib/supabase'
 import type { Goal, GoalStatus, Task } from '../types'
 
@@ -95,7 +96,7 @@ export default function Monat() {
         {goals.map((g) => {
           const p = goalProgress(g, tasks)
           const f = g.status === 'open' ? goalForecast(p, month, berlinToday()) : null
-          const linked = tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved')
+          const linked = openFirst(tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved'))
           return (
             <li key={g.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
               <div className="flex items-start justify-between gap-2">

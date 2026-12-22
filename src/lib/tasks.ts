@@ -61,3 +61,7 @@ export const moveOp =
     return write({ table: 'tasks', kind: 'update', id: t.id, values: { status: 'moved', moved_to_id: id } })
   }
 
+
+/** Open tasks first, done ones at the end; otherwise keeps the given order (stable sort). */
+export const openFirst = <T extends Pick<Task, 'status'>>(tasks: T[]) =>
+  [...tasks].sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done'))

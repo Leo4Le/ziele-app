@@ -8,13 +8,15 @@ import WeekReviewCard from '../components/WeekReviewCard'
 import { useRunner } from '../hooks/useRunner'
 import { accountStart } from '../lib/account'
 import { useTags } from '../hooks/useTags'
-import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
+import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate, weekdayIndex } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp } from '../lib/tasks'
 import { weekReview } from '../lib/stats'
 import type { Goal, Task, WeekReview } from '../types'
+
+const WEEKDAYS = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag']
 
 export default function Woche() {
   const today = berlinToday()
@@ -118,6 +120,11 @@ export default function Woche() {
     },
   ].filter((g) => g.tasks.length > 0)
 
+  // day tasks of this week, one group per day that has some
+  const days = Array.from({ length: 7 }, (_, i) => addDays(week, i))
+    .map((d) => ({ date: d, tasks: dayTasks.filter((t) => t.planned_date === d && (t.status === 'open' || t.status === 'done')) }))
+    .filter((d) => d.tasks.length > 0)
+
   const btn = 'text-sm text-blue-600 dark:text-blue-400 disabled:opacity-50'
   const review = reviews.find((r) => r.week === week)
   const lastFocus = reviews.find((r) => r.week === addDays(week, -7))?.next_focus
@@ -194,10 +201,11 @@ export default function Woche() {
         </section>
       )}
 
-      {!isPast && groups.length === 0 && <p className="text-gray-500">Noch keine Aufgaben für diese Woche.</p>}
+      {!isPast && <h2 className="-mb-4 text-lg font-bold">Wochenaufgaben</h2>}
+      {!isPast && groups.length === 0 && <p className="text-gray-500">Noch keine Wochenaufgaben.</p>}
       {!isPast && groups.map((g) => (
         <section key={g.key}>
-          <h2 className="mb-1 font-semibold">{g.title}</h2>
+          <h3 className="mb-1 font-semibold">{g.title}</h3>
           <TaskList
             tags={tags}
             onOpen={setOpen}
@@ -215,6 +223,28 @@ export default function Woche() {
           />
         </section>
       ))}
+
+      {!isPast && days.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="-mb-1 text-lg font-bold">Tagesaufgaben</h2>
+          {days.map((d) => (
+            <div key={d.date}>
+              <h3 className={`mb-1 font-semibold ${d.date === today ? 'text-blue-600 dark:text-blue-400' : ''}`}>
+                {WEEKDAYS[weekdayIndex(d.date)]}, {shortDate(d.date)}
+                {d.date === today && ' · heute'}
+              </h3>
+              <TaskList
+                tags={tags}
+                onOpen={setOpen}
+                tasks={d.tasks}
+                busy={busy}
+                onToggle={(t) => void run(toggleOp(t))}
+                onRemove={(t) => void run(removeOp(t))}
+              />
+            </div>
+          ))}
+        </section>
+      )}
 
       <WeekReviewCard
         key={`${week}:${review?.id ?? 'new'}`}
