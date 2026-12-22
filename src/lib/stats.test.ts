@@ -29,10 +29,19 @@ describe('goalProgress', () => {
       task({ status: 'dropped' }),
       task({ status: 'moved' }),
       task({ status: 'done', goal_id: 'other' }),
-      task({ status: 'done', level: 'day' }),
     ]
     // dropped (gestrichen) counts like moved: neither done nor missed
     expect(goalProgress(goal(), tasks)).toEqual({ done: 1, total: 2, percent: 50 })
+  })
+
+  it('also counts day tasks linked directly to the goal, but not those under a week task (no double count)', () => {
+    const tasks = [
+      task({ status: 'open' }), // week task
+      task({ status: 'done', level: 'day', parent_task_id: null }), // directly on the goal
+      task({ status: 'open', level: 'day', parent_task_id: null }),
+      task({ status: 'done', level: 'day', parent_task_id: 'w1' }), // part of a week task
+    ]
+    expect(goalProgress(goal(), tasks)).toEqual({ done: 1, total: 3, percent: 33 })
   })
 
   it('is 100% when the goal is marked done manually', () => {

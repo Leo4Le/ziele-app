@@ -5,7 +5,7 @@ import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
 import { accountStart } from '../lib/account'
-import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
+import { addMonths, berlinToday, isoWeek, monthLabel, monthStart, shortDate } from '../lib/dates'
 import { goalForecast, goalProgress } from '../lib/stats'
 import { cachedRows, write } from '../lib/offline'
 import { openFirst } from '../lib/tasks'
@@ -38,9 +38,9 @@ export default function Monat() {
       `monat:tasks:${month}`,
       'tasks',
       ids.length
-        ? supabase.from('tasks').select('*').eq('level', 'week').in('goal_id', ids).order('planned_week')
+        ? supabase.from('tasks').select('*').in('goal_id', ids).order('planned_week').order('planned_date')
         : Promise.resolve({ data: [], error: null }),
-      (r) => r.level === 'week' && ids.includes(r.goal_id ?? ''),
+      (r) => ids.includes(r.goal_id ?? ''),
     )
     if (!t.error) {
       setGoals(g.data)
@@ -96,7 +96,7 @@ export default function Monat() {
         {goals.map((g) => {
           const p = goalProgress(g, tasks)
           const f = g.status === 'open' ? goalForecast(p, month, berlinToday()) : null
-          const linked = openFirst(tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved'))
+          const linked = openFirst(tasks.filter((t) => t.goal_id === g.id && t.status !== 'moved' && (t.level === 'week' || !t.parent_task_id)))
           return (
             <li key={g.id} className="rounded-md border border-gray-200 p-3 dark:border-gray-800">
               <div className="flex items-start justify-between gap-2">
@@ -158,11 +158,11 @@ export default function Monat() {
               </div>
               {linked.length > 0 && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer text-sm">Wochenaufgaben ({linked.length})</summary>
+                  <summary className="cursor-pointer text-sm">Aufgaben ({linked.length})</summary>
                   <ul className="mt-1 flex flex-col gap-1 text-sm">
                     {linked.map((t) => (
                       <li key={t.id} className={t.status === 'done' ? 'text-gray-400 line-through' : ''}>
-                        KW {isoWeek(t.planned_week!)} · {t.title}
+                        {t.level === 'week' ? `KW ${isoWeek(t.planned_week!)}` : shortDate(t.planned_date!)} · {t.title}
                         {t.status === 'dropped' && ' (gestrichen)'}
                       </li>
                     ))}

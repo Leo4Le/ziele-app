@@ -5,8 +5,11 @@ import { addDays, addMonths, berlinDateHour, monday, monthEnd, monthStart, weekd
 
 /** Progress of a monthly goal from its linked week tasks (moved ones live on as their copy). */
 export function goalProgress(goal: Goal, tasks: Task[]) {
-  // moved ones live on as their copy; dropped ones are neither done nor missed
-  const linked = tasks.filter((t) => t.goal_id === goal.id && t.level === 'week' && (t.status === 'open' || t.status === 'done'))
+  // week tasks + day tasks linked directly to the goal; a day task under a week task is already
+  // counted through that week task. Moved ones live on as their copy; dropped ones are neither done nor missed.
+  const linked = tasks.filter(
+    (t) => t.goal_id === goal.id && (t.level === 'week' || !t.parent_task_id) && (t.status === 'open' || t.status === 'done'),
+  )
   const done = linked.filter((t) => t.status === 'done').length
   const total = linked.length
   const percent = goal.status === 'done' ? 100 : total ? Math.round((done / total) * 100) : 0

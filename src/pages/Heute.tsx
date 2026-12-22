@@ -224,7 +224,7 @@ export default function Heute() {
             </select>
           </label>
           <p id="link-hint" className="text-xs text-gray-500">
-            Verknüpft die neuen Aufgaben mit einem größeren Vorhaben, damit du siehst, wofür sie sind.
+            Monatsziel: Die Aufgaben zählen für dessen Fortschritt. Wochenaufgabe: Sie sind Teilschritte davon (gezählt wird die Wochenaufgabe).
           </p>
         </div>
         <div className="flex items-center justify-between gap-2">
