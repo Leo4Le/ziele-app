@@ -31,7 +31,8 @@ describe('goalProgress', () => {
       task({ status: 'done', goal_id: 'other' }),
       task({ status: 'done', level: 'day' }),
     ]
-    expect(goalProgress(goal(), tasks)).toEqual({ done: 1, total: 3, percent: 33 })
+    // dropped (gestrichen) counts like moved: neither done nor missed
+    expect(goalProgress(goal(), tasks)).toEqual({ done: 1, total: 2, percent: 50 })
   })
 
   it('is 100% when the goal is marked done manually', () => {
@@ -60,7 +61,7 @@ describe('periodTasks', () => {
 })
 
 describe('completionRate', () => {
-  it('done / (done + open + dropped); moved counted separately', () => {
+  it('done / (done + open); moved and dropped counted separately', () => {
     const r = completionRate([
       t({ status: 'done' }),
       t({ status: 'done' }),
@@ -68,7 +69,7 @@ describe('completionRate', () => {
       t({ status: 'dropped' }),
       t({ status: 'moved' }),
     ])
-    expect(r).toEqual({ done: 2, open: 1, dropped: 1, moved: 1, total: 5, rate: 0.5, movedRate: 0.2 })
+    expect(r).toEqual({ done: 2, open: 1, dropped: 1, moved: 1, total: 5, rate: 2 / 3, movedRate: 0.2 })
   })
 
   it('rate is null when nothing counts', () => {

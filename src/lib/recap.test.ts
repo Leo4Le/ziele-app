@@ -51,8 +51,8 @@ describe('recap', () => {
     const r = recap(tasks, goals, from, to, 0.5)
     expect(r.created).toBe(5)
     expect(r.rate.done).toBe(3)
-    expect(r.rate.rate).toBe(0.75)
-    expect(r.rateChange).toBe(0.25)
+    expect(r.rate.rate).toBe(1) // 3 done, 1 dropped (not counted), 1 moved
+    expect(r.rateChange).toBe(0.5)
     expect(r.goalsDone.map((g) => g.title)).toEqual(['Klausur'])
     expect(r.goalsTotal).toBe(2)
     expect(r.bestDay).toEqual({ date: '2026-12-14', count: 2 })

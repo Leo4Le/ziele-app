@@ -47,7 +47,7 @@ export default function WeekReviewCard({
         Wochen-Review {review && <span className="text-sm font-normal text-gray-500">· gespeichert</span>}
       </summary>
       <p className="mt-2 text-sm">
-        {r.done} von {r.done + r.open + r.dropped} Wochenaufgaben erledigt
+        {r.done} von {r.done + r.open} Wochenaufgaben erledigt
         {r.rate !== null && ` (${Math.round(r.rate * 100)} %)`}
         {r.moved > 0 && `, ${r.moved} verschoben`}.
       </p>

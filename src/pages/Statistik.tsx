@@ -119,7 +119,7 @@ export default function Statistik() {
 
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Stat label="Umsetzungsquote" value={pct(rate.rate)} big />
-        <Stat label="Erledigt" value={`${rate.done} von ${rate.done + rate.open + rate.dropped}`} />
+        <Stat label="Erledigt" value={`${rate.done} von ${rate.done + rate.open}`} />
         <Stat label="Verschoben" value={`${rate.moved} (${pct(rate.movedRate)})`} />
         <Stat label="Streak" value={days(streak.current)} hint={`längste: ${days(streak.longest)}`} />
         <Stat
@@ -186,7 +186,7 @@ export default function Statistik() {
                     {tag.name}
                   </>
                 }
-                detail={`${r.done}/${r.done + r.open + r.dropped} · ${pct(r.rate)}${r.moved > 0 ? ` · ${r.moved} verschoben` : ''}`}
+                detail={`${r.done}/${r.done + r.open} · ${pct(r.rate)}${r.moved > 0 ? ` · ${r.moved} verschoben` : ''}`}
                 percent={Math.round((r.rate ?? 0) * 100)}
               />
             ))}

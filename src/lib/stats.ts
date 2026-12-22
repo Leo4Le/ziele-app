@@ -5,7 +5,8 @@ import { addDays, addMonths, berlinDateHour, monday, monthEnd, monthStart, weekd
 
 /** Progress of a monthly goal from its linked week tasks (moved ones live on as their copy). */
 export function goalProgress(goal: Goal, tasks: Task[]) {
-  const linked = tasks.filter((t) => t.goal_id === goal.id && t.level === 'week' && t.status !== 'moved')
+  // moved ones live on as their copy; dropped ones are neither done nor missed
+  const linked = tasks.filter((t) => t.goal_id === goal.id && t.level === 'week' && (t.status === 'open' || t.status === 'done'))
   const done = linked.filter((t) => t.status === 'done').length
   const total = linked.length
   const percent = goal.status === 'done' ? 100 : total ? Math.round((done / total) * 100) : 0
@@ -19,14 +20,14 @@ export const plannedOn = (t: Task) => (t.level === 'day' ? t.planned_date : t.pl
 export const periodTasks = (tasks: Task[], from: string, to: string) =>
   tasks.filter((t) => plannedOn(t) >= from && plannedOn(t) <= to)
 
-/** Umsetzungsquote = done / (done + open + dropped). Moved tasks are not failures, reported separately. */
+/** Umsetzungsquote = done / (done + open). Moved and dropped tasks are not failures; reported separately. */
 export function completionRate(tasks: Task[]) {
   const count = (s: Task['status']) => tasks.filter((t) => t.status === s).length
   const done = count('done')
   const open = count('open')
   const dropped = count('dropped')
   const moved = count('moved')
-  const counted = done + open + dropped
+  const counted = done + open
   return {
     done,
     open,

@@ -78,7 +78,7 @@ Ohne diese Felder funktioniert die Statistik nicht. Deshalb von Anfang an genau 
 
 ### Regeln
 - **Verschieben** erzeugt eine **neue** Aufgabe in der Zielwoche bzw. am Zieltag. Die alte bekommt `status = moved` und `moved_to_id`. So bleibt nachvollziehbar, was ursprünglich geplant war.
-- **Umsetzungsquote** = `done / (done + open + dropped)` in einem Zeitraum. Verschobene Aufgaben zählen **nicht** als Fehlschlag, sondern werden separat ausgewiesen.
+- **Umsetzungsquote** = `done / (done + open)` in einem Zeitraum. Verschobene **und gestrichene** Aufgaben zählen **nicht** als Fehlschlag, sondern werden separat ausgewiesen (Wunsch vom 22.12.: Streichen ist eine bewusste Entscheidung, kein Versäumnis).
 - Der Fortschritt eines Monatsziels ergibt sich aus den erledigten verknüpften Wochenaufgaben (oder wird manuell auf `done` gesetzt).
 - Alle Datumsberechnungen in Europe/Berlin, nicht in UTC.
 
