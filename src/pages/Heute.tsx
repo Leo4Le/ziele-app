@@ -9,7 +9,7 @@ import TaskList, { ErrorBox } from '../components/TaskList'
 import { useTags } from '../hooks/useTags'
 import { useRunner } from '../hooks/useRunner'
 import { addDays, berlinToday, duration, monday, monthStart } from '../lib/dates'
-import { cachedRows } from '../lib/offline'
+import { cachedRows, write } from '../lib/offline'
 import { ensureRecurring } from '../lib/recurring'
 import { supabase } from '../lib/supabase'
 import { dropOp, insertTasksOp, moveOp, removeOp, toggleOp, updateTaskOp } from '../lib/tasks'
@@ -77,7 +77,8 @@ export default function Heute() {
   const { tags } = useTags()
   const [open, setOpen] = useState<Task | null>(null)
 
-  const thisWeek = weekTasks.filter((t) => t.planned_week === monday(today))
+  // only open ones: a done week task is nothing to work towards any more
+  const thisWeek = weekTasks.filter((t) => t.planned_week === monday(today) && t.status === 'open')
   // overdue day tasks and week tasks of earlier weeks, oldest first
   const overdue = [...tasks.filter((t) => t.planned_date! < today), ...weekTasks.filter((t) => t.planned_week! < monday(today))].sort(
     (a, b) => (a.planned_date ?? a.planned_week!).localeCompare(b.planned_date ?? b.planned_week!),
@@ -104,6 +105,20 @@ export default function Heute() {
     if (rows.length === 0) return
     setText('')
     void run(insertTasksOp(rows))
+  }
+
+  // "Gehört zu": picking "+ Neu…" creates the goal / week task right away and selects it
+  function pickLink(value: string) {
+    if (value !== 'new-goal' && value !== 'new-week') return setLink(value)
+    const title = window.prompt(value === 'new-goal' ? 'Neues Monatsziel' : 'Neue Wochenaufgabe für diese Woche')?.trim()
+    if (!title) return
+    const id = crypto.randomUUID()
+    setLink(`${value === 'new-goal' ? 'g' : 'w'}:${id}`)
+    void run(
+      value === 'new-goal'
+        ? () => write({ table: 'goals', kind: 'insert', rows: [{ id, title, month: monthStart(today) }] })
+        : insertTasksOp([{ id, title, level: 'week', planned_week: monday(today) }]),
+    )
   }
 
   const toggle = (t: Task) => void run(toggleOp(t))
@@ -169,17 +184,19 @@ export default function Heute() {
           onChange={(e) => setText(e.target.value)}
           className="rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
         />
-        {(goals.length > 0 || thisWeek.length > 0) && (
-          <label className="flex items-center gap-2 text-sm">
-            Zuordnen
+        <div className="flex flex-col gap-1 text-sm">
+          <label htmlFor="link" className="flex items-center gap-2">
+            Gehört zu
             <select
+              id="link"
+              aria-describedby="link-hint"
               value={link}
-              onChange={(e) => setLink(e.target.value)}
+              onChange={(e) => pickLink(e.target.value)}
               className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-2 py-1.5 dark:border-gray-700 dark:bg-gray-950"
             >
-              <option value="">– nichts –</option>
+              <option value="">– nichts Bestimmtem –</option>
               {goals.length > 0 && (
-                <optgroup label="Monatsziel">
+                <optgroup label="Monatsziel (dieser Monat)">
                   {goals.map((g) => (
                     <option key={g.id} value={`g:${g.id}`}>
                       {g.title}
@@ -188,7 +205,7 @@ export default function Heute() {
                 </optgroup>
               )}
               {thisWeek.length > 0 && (
-                <optgroup label="Wochenaufgabe">
+                <optgroup label="Wochenaufgabe (diese Woche, offen)">
                   {thisWeek.map((w) => (
                     <option key={w.id} value={`w:${w.id}`}>
                       {w.title}
@@ -196,9 +213,16 @@ export default function Heute() {
                   ))}
                 </optgroup>
               )}
+              <optgroup label="Neu anlegen">
+                <option value="new-goal">+ Neues Monatsziel …</option>
+                <option value="new-week">+ Neue Wochenaufgabe …</option>
+              </optgroup>
             </select>
           </label>
-        )}
+          <p id="link-hint" className="text-xs text-gray-500">
+            Verknüpft die neuen Aufgaben mit einem größeren Vorhaben, damit du siehst, wofür sie sind.
+          </p>
+        </div>
         <div className="flex items-center justify-between gap-2">
           <div role="group" aria-label="Planen für" className="flex rounded-md border border-gray-300 text-sm dark:border-gray-700">
             {[false, true].map((tmr) => (
