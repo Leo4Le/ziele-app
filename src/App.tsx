@@ -12,6 +12,7 @@ import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { disablePush, dropAllSubscriptions, dropForeignSubscription } from './lib/push'
 import { clearBackups, dropForeignBackups } from './lib/localBackup'
+import { setAccountStart } from './lib/account'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -36,6 +37,7 @@ export default function App() {
       // Before SyncBanner mounts and flushes: never replay or show another account's offline data.
       if (s) {
         adoptOwner(s.user.id)
+        setAccountStart(s.user.created_at)
         void dropForeignSubscription() // e.g. another account's session expired on this device
         void dropForeignBackups(s.user.id)
       } else void dropAllSubscriptions()

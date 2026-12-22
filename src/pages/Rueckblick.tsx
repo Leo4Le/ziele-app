@@ -5,6 +5,7 @@ import Heatmap from '../components/Heatmap'
 import { Card, CardStack, RecapCards } from '../components/RecapCards'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { accountStart } from '../lib/account'
 import { addDays, addMonths, berlinToday, monthEnd, monthLabel, monthName, monthStart } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { recap, topWords, yearByMonth } from '../lib/recap'
@@ -62,6 +63,10 @@ export default function Rueckblick() {
 
   const step = (dir: number) => (isMonth ? setMonth(addMonths(month, dir)) : setYear(year + dir))
   const atLatest = isMonth ? month >= lastMonth : year >= lastYear
+  const start = accountStart()
+  const atStart = !!start && (isMonth ? month <= monthStart(start) : year <= Number(start.slice(0, 4)))
+  // no finished month/year since the account exists yet
+  const beforeStart = !!start && (isMonth ? monthEnd(month) < start : `${year}-12-31` < start)
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,13 +79,21 @@ export default function Rueckblick() {
           </Pill>
         ))}
       </div>
-      <PeriodNav prevLabel="Zurück" nextLabel="Weiter" onPrev={() => step(-1)} onNext={() => step(1)} nextDisabled={atLatest}>
+      <PeriodNav prevLabel="Zurück" nextLabel="Weiter" onPrev={() => step(-1)} onNext={() => step(1)} prevDisabled={atStart} nextDisabled={atLatest}>
         <h2 className="text-lg font-semibold">Dein {isMonth ? monthLabel(month) : year}</h2>
       </PeriodNav>
-      <CardStack>
-        <RecapCards r={r} prevLabel={isMonth ? monthName(prevFrom) : 'dem Vorjahr'} />
-        {!isMonth && <YearCards tasks={tasks} year={String(year)} />}
-      </CardStack>
+      {beforeStart ? (
+        <p className="text-gray-500">
+          {isMonth
+            ? `Dein erster Monats-Recap kommt am 1. ${monthName(addMonths(monthStart(start), 1))}.`
+            : 'Dein erster Jahresrückblick kommt im Dezember.'}
+        </p>
+      ) : (
+        <CardStack>
+          <RecapCards r={r} prevLabel={isMonth ? monthName(prevFrom) : 'dem Vorjahr'} />
+          {!isMonth && <YearCards tasks={tasks} year={String(year)} />}
+        </CardStack>
+      )}
     </div>
   )
 }

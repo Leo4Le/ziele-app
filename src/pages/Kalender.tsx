@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { PeriodNav } from '../components/Controls'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { accountStart } from '../lib/account'
 import { addDays, addMonths, berlinToday, monday, monthEnd, monthLabel, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
 import { supabase } from '../lib/supabase'
@@ -49,6 +50,7 @@ export default function Kalender() {
         prevLabel="Vorheriger Monat"
         nextLabel="Nächster Monat"
         onPrev={() => setMonth(addMonths(month, -1))}
+        prevDisabled={month <= monthStart(accountStart() || month)}
         onNext={() => setMonth(addMonths(month, 1))}
       >
         <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>

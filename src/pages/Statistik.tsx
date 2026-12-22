@@ -5,6 +5,7 @@ import Achievements from '../components/Achievements'
 import Heatmap from '../components/Heatmap'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { accountStart } from '../lib/account'
 import { useTags } from '../hooks/useTags'
 import { berlinToday, days, isoWeek, monthStart } from '../lib/dates'
 import {
@@ -64,17 +65,23 @@ const fetchStats = (from: string, to: string) =>
     ),
   ])
 
+/** No weeks before the account existed (they would only show up as empty). */
+const clampToAccount = (r: { from: string; to: string }) => {
+  const start = accountStart()
+  return start && r.from < start ? { ...r, from: start } : r
+}
+
 export default function Statistik() {
   const [today] = useState(berlinToday) // fixed while the page is open
   const [kind, setKind] = useState<PeriodKind>('month')
-  const { from, to } = periodRange(kind, today)
+  const { from, to } = clampToAccount(periodRange(kind, today))
   const [tasks, setTasks] = useState<Task[]>([])
   const [goals, setGoals] = useState<Goal[]>([])
   const [doneAll, setDoneAll] = useState<Task[]>([])
   const { tags } = useTags()
 
   const load = useCallback(async () => {
-    const range = periodRange(kind, today)
+    const range = clampToAccount(periodRange(kind, today))
     const [t, g, d] = await fetchStats(range.from, range.to)
     const failed = [t, g, d].find((r) => r.error)
     if (failed) return failed

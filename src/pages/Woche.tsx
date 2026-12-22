@@ -4,6 +4,7 @@ import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
 import WeekReviewCard from '../components/WeekReviewCard'
 import { useRunner } from '../hooks/useRunner'
+import { accountStart } from '../lib/account'
 import { useTags } from '../hooks/useTags'
 import { addDays, berlinToday, isoWeek, monday, monthStart, shortDate } from '../lib/dates'
 import { cachedRows } from '../lib/offline'
@@ -109,6 +110,7 @@ export default function Woche() {
         prevLabel="Vorherige Woche"
         nextLabel="Nächste Woche"
         onPrev={() => setWeek(addDays(week, -7))}
+        prevDisabled={week <= monday(accountStart() || week)}
         onNext={() => setWeek(addDays(week, 7))}
       >
         <div className="text-center">

@@ -19,6 +19,7 @@ export function PeriodNav({
   nextLabel,
   onPrev,
   onNext,
+  prevDisabled,
   nextDisabled,
   children,
 }: {
@@ -26,12 +27,13 @@ export function PeriodNav({
   nextLabel: string
   onPrev: () => void
   onNext: () => void
+  prevDisabled?: boolean
   nextDisabled?: boolean
   children: ReactNode
 }) {
   return (
     <div className="flex items-center justify-between">
-      <button aria-label={prevLabel} onClick={onPrev} className="px-3 text-xl">
+      <button aria-label={prevLabel} disabled={prevDisabled} onClick={onPrev} className="px-3 text-xl disabled:opacity-30">
         ‹
       </button>
       {children}

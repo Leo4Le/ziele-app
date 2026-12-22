@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { PeriodNav } from '../components/Controls'
 import { ErrorBox } from '../components/TaskList'
 import { useRunner } from '../hooks/useRunner'
+import { accountStart } from '../lib/account'
 import { addMonths, berlinToday, isoWeek, monthLabel, monthStart } from '../lib/dates'
 import { goalForecast, goalProgress } from '../lib/stats'
 import { cachedRows, write } from '../lib/offline'
@@ -78,6 +79,7 @@ export default function Monat() {
         prevLabel="Vorheriger Monat"
         nextLabel="Nächster Monat"
         onPrev={() => setMonth(addMonths(month, -1))}
+        prevDisabled={month <= monthStart(accountStart() || month)}
         onNext={() => setMonth(addMonths(month, 1))}
       >
         <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>
