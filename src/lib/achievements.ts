@@ -127,26 +127,25 @@ export function desiredEvents(tasks: Task[], goals: Goal[]): AchievementEvent[] 
 
 export interface Badge {
   kind: string
-  icon: string
   title: string
   how: string // shown while locked
   repeatable?: boolean
 }
 
 export const BADGES: Badge[] = [
-  { kind: 'first', icon: '✅', title: 'Der Anfang', how: 'Erste Aufgabe erledigen' },
-  { kind: 'total-10', icon: '🔟', title: 'In Fahrt', how: '10 Aufgaben erledigen' },
-  { kind: 'total-50', icon: '🎖️', title: 'Fünfzig', how: '50 Aufgaben erledigen' },
-  { kind: 'total-100', icon: '💯', title: 'Hundert', how: '100 Aufgaben erledigen' },
-  { kind: 'week-first', icon: '🌱', title: 'Wochenstart', how: 'In einer Woche die erste Aufgabe erledigen', repeatable: true },
-  { kind: 'week-10', icon: '📦', title: 'Starke Woche', how: 'Mindestens 10 Aufgaben in einer Woche erledigen', repeatable: true },
-  { kind: 'week-all', icon: '🧹', title: 'Woche fertig', how: 'Alle Wochenaufgaben einer Woche erledigen (keine verschoben)', repeatable: true },
-  { kind: 'streak-7', icon: '🔥', title: '7-Tage-Streak', how: '7 Tage am Stück etwas erledigen (je 7 weitere Tage +1)', repeatable: true },
-  { kind: 'best-week', icon: '🏆', title: 'Neuer Wochenrekord', how: 'Mehr Aufgaben in einer Woche erledigen als in jeder Woche davor', repeatable: true },
-  { kind: 'goal-1', icon: '🎯', title: 'Ziel erreicht', how: 'Ein Monatsziel als erledigt markieren' },
-  { kind: 'top-3', icon: '⭐', title: 'Top 3 geschafft', how: 'Alle drei Top-Aufgaben eines Tages erledigen' },
-  { kind: 'early-bird', icon: '🌅', title: 'Frühaufsteher', how: 'Zwischen 4 und 7 Uhr etwas erledigen' },
-  { kind: 'night-owl', icon: '🦉', title: 'Nachteule', how: 'Nach 23 Uhr etwas erledigen' },
+  { kind: 'first', title: 'Der Anfang', how: 'Erste Aufgabe erledigen' },
+  { kind: 'total-10', title: 'In Fahrt', how: '10 Aufgaben erledigen' },
+  { kind: 'total-50', title: 'Fünfzig', how: '50 Aufgaben erledigen' },
+  { kind: 'total-100', title: 'Hundert', how: '100 Aufgaben erledigen' },
+  { kind: 'week-first', title: 'Wochenstart', how: 'In einer Woche die erste Aufgabe erledigen', repeatable: true },
+  { kind: 'week-10', title: 'Starke Woche', how: 'Mindestens 10 Aufgaben in einer Woche erledigen', repeatable: true },
+  { kind: 'week-all', title: 'Woche fertig', how: 'Alle Wochenaufgaben einer Woche erledigen (keine verschoben)', repeatable: true },
+  { kind: 'streak-7', title: '7-Tage-Streak', how: '7 Tage am Stück etwas erledigen (je 7 weitere Tage +1)', repeatable: true },
+  { kind: 'best-week', title: 'Neuer Wochenrekord', how: 'Mehr Aufgaben in einer Woche erledigen als in jeder Woche davor', repeatable: true },
+  { kind: 'goal-1', title: 'Ziel erreicht', how: 'Ein Monatsziel als erledigt markieren' },
+  { kind: 'top-3', title: 'Top 3 geschafft', how: 'Alle drei Top-Aufgaben eines Tages erledigen' },
+  { kind: 'early-bird', title: 'Frühaufsteher', how: 'Zwischen 4 und 7 Uhr etwas erledigen' },
+  { kind: 'night-owl', title: 'Nachteule', how: 'Nach 23 Uhr etwas erledigen' },
 ]
 
 /** The celebration text for a freshly earned event. */

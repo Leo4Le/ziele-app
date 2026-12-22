@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
-import { BADGES, celebrate, type AchievementEvent } from '../lib/achievements'
+import { celebrate, type AchievementEvent } from '../lib/achievements'
 import { confetti } from '../lib/confetti'
+import BadgeIcon from './BadgeIcon'
 
 const SHOW_MS = 3200
 
@@ -20,7 +21,6 @@ export default function Celebration({ queue, onDone }: { queue: AchievementEvent
   }, [current, reduced, onDone])
 
   if (!current) return null
-  const icon = BADGES.find((b) => b.kind === current.kind)?.icon ?? '🏅'
   const text = queue.length > 3 ? `${queue.length} neue Erfolge freigeschaltet – schau in der Statistik nach!` : celebrate(current)
   return (
     <div
@@ -28,9 +28,7 @@ export default function Celebration({ queue, onDone }: { queue: AchievementEvent
       onClick={onDone}
       className={`fixed inset-x-4 top-4 z-30 mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-amber-50 p-4 text-amber-950 shadow-lg ring-1 ring-amber-300 dark:bg-amber-950 dark:text-amber-50 dark:ring-amber-700 ${reduced ? '' : 'animate-[pop-in_300ms_ease-out]'}`}
     >
-      <span aria-hidden="true" className="text-3xl">
-        {icon}
-      </span>
+      <BadgeIcon kind={current.kind} className="size-8 shrink-0 text-amber-600 dark:text-amber-400" />
       <span className="font-medium">{text}</span>
     </div>
   )

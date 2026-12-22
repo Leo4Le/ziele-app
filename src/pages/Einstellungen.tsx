@@ -1,3 +1,4 @@
+import { Bell } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import LocalBackups from '../components/LocalBackups'
@@ -66,7 +67,7 @@ export default function Einstellungen() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Einstellungen</h1>
       <Link to="/benachrichtigungen" className="-mt-3 text-blue-600 dark:text-blue-400">
-        🔔 Benachrichtigungen einrichten →
+        <Bell aria-hidden="true" className="inline size-4 align-[-2px]" /> Benachrichtigungen einrichten →
       </Link>
       <TagManager />
       <RecurringManager />

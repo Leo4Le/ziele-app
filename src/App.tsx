@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Search, Settings } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import AchievementsProvider from './components/AchievementsProvider'
 import AutoBackup from './components/AutoBackup'
@@ -64,11 +65,11 @@ export default function App() {
             <PomodoroBar />
             <div className="flex items-center justify-end gap-2">
               <Link to="/suche" aria-label="Suche" title="Suche (/)" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
-                🔍
+                <Search aria-hidden="true" className="size-5" />
               </Link>
               <ThemeToggle />
               <Link to="/einstellungen" aria-label="Einstellungen" title="Einstellungen" className="px-2 text-gray-500 hover:text-gray-900 dark:hover:text-gray-100">
-                ⚙
+                <Settings aria-hidden="true" className="size-5" />
               </Link>
               <button
                 onClick={async () => {

@@ -1,3 +1,4 @@
+import { Coffee, Timer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { load, POMODORO_EVENT, remaining, save, tick, togglePause, type Pomodoro } from '../lib/pomodoro'
 
@@ -58,14 +59,14 @@ export default function PomodoroBar() {
       aria-label={`${state.phase === 'work' ? 'Fokus' : 'Pause'}: ${mmss(left)} übrig`}
       className={`sticky top-2 z-10 mb-3 flex items-center gap-3 rounded-lg px-4 py-2 text-sm shadow ${state.phase === 'work' ? 'bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100' : 'bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100'}`}
     >
-      <span aria-hidden="true">{state.phase === 'work' ? '🍅' : '☕'}</span>
+      {state.phase === 'work' ? <Timer aria-hidden="true" className="size-4 shrink-0" /> : <Coffee aria-hidden="true" className="size-4 shrink-0" />}
       <span className="min-w-0 flex-1 truncate">{state.phase === 'work' ? state.task : 'Pause'}</span>
       <span className="font-mono text-base tabular-nums">{mmss(left)}</span>
       <button onClick={() => save(togglePause(state, Date.now()))} className="underline">
         {paused ? 'weiter' : 'Pause'}
       </button>
       <button onClick={() => save(null)} aria-label="Timer beenden" className="px-1">
-        ✕
+        <X aria-hidden="true" className="size-4" />
       </button>
     </div>
   )

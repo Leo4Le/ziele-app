@@ -1,3 +1,4 @@
+import { Timer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { save as savePomodoro, start } from '../lib/pomodoro'
 import { updateTaskOp } from '../lib/tasks'
@@ -168,7 +169,7 @@ export default function TaskDetail({
         <fieldset className="flex flex-col gap-1 text-sm">
           <legend className="mb-1">Kategorien</legend>
           {tags.length === 0 ? (
-            <p className="text-gray-500">Noch keine Kategorien. Lege sie unter ⚙ Einstellungen an.</p>
+            <p className="text-gray-500">Noch keine Kategorien. Lege sie unter Einstellungen an (Zahnrad oben rechts).</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {tags.map((t) => (
@@ -194,7 +195,8 @@ export default function TaskDetail({
             }}
             className="mr-auto rounded-md px-3 py-2 text-red-700 dark:text-red-400"
           >
-            🍅 Fokus 25 min
+            <Timer aria-hidden="true" className="mr-1 inline size-4 align-[-3px]" />
+            Fokus 25 min
           </button>
           <button type="button" onClick={onClose} className="rounded-md px-4 py-2 text-gray-600 dark:text-gray-300">
             Abbrechen

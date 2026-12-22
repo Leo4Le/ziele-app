@@ -1,3 +1,4 @@
+import { AlarmClock, Ellipsis, ListChecks, StickyNote, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Tag, Task } from '../types'
 import { countdown, duration } from '../lib/dates'
@@ -53,13 +54,14 @@ export default function TaskList(props: {
             {t.estimate_minutes && <span className="text-xs text-gray-500">~{duration(t.estimate_minutes)}</span>}
             {t.notes && (
               <span className="truncate text-xs text-gray-500" title={t.notes}>
-                <span aria-hidden="true">📝 </span>
+                <StickyNote aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
                 {t.notes}
               </span>
             )}
             {t.checklist?.length > 0 && (
               <span className="text-xs text-gray-500">
-                ☑ {t.checklist.filter((c) => c.done).length}/{t.checklist.length}
+                <ListChecks aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
+                {t.checklist.filter((c) => c.done).length}/{t.checklist.length}
               </span>
             )}
           </label>
@@ -71,7 +73,7 @@ export default function TaskList(props: {
               aria-label={`${t.title} bearbeiten`}
               className="px-1 text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
             >
-              …
+              <Ellipsis aria-hidden="true" className="size-5" />
             </button>
           )}
           <button
@@ -80,7 +82,7 @@ export default function TaskList(props: {
             aria-label={`${t.title} löschen`}
             className="px-2 text-gray-400 hover:text-red-600"
           >
-            ×
+            <X aria-hidden="true" className="size-4" />
           </button>
         </Row>
       ))}
@@ -94,12 +96,12 @@ const countdownStyle = {
   overdue: 'font-semibold text-red-700 dark:text-red-400',
 }
 
-/** "⏰ noch 3 T" – the colour adds urgency, the text carries it. */
+/** "noch 3 T" with an alarm clock – the colour adds urgency, the text carries it. */
 function Countdown({ deadline }: { deadline: string }) {
   const c = countdown(deadline)
   return (
     <span className={`text-xs ${countdownStyle[c.level]}`}>
-      <span aria-hidden="true">⏰ </span>
+      <AlarmClock aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
       {c.label}
     </span>
   )

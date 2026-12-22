@@ -1,3 +1,4 @@
+import { CalendarDays, Check } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { PeriodNav } from '../components/Controls'
@@ -85,7 +86,7 @@ export default function Monat() {
         <h1 className="text-2xl font-bold">{monthLabel(month)}</h1>
       </PeriodNav>
       <Link to="/kalender" className="-mt-4 self-center text-sm text-blue-600 dark:text-blue-400">
-        🗓 Kalenderansicht
+        <CalendarDays aria-hidden="true" className="inline size-4 align-[-2px]" /> Kalenderansicht
       </Link>
       <ErrorBox error={error} />
 
@@ -102,7 +103,7 @@ export default function Monat() {
                   className={`font-semibold ${g.status === 'dropped' ? 'text-gray-400 line-through' : ''} ${g.status === 'done' ? 'text-green-700 dark:text-green-400' : ''}`}
                 >
                   {g.title}
-                  {g.status === 'done' && ' ✓'}
+                  {g.status === 'done' && <Check aria-label="erledigt" className="ml-1 inline size-4 align-[-2px]" />}
                 </h2>
                 <span className="shrink-0 text-sm text-gray-500">
                   {p.done}/{p.total} · {p.percent} %

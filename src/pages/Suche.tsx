@@ -1,3 +1,4 @@
+import { StickyNote } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { ErrorBox } from '../components/TaskList'
 import { isoWeek, monthLabel, shortDate } from '../lib/dates'
@@ -84,7 +85,10 @@ export default function Suche() {
                     {' · '}
                     {t.level === 'day' ? shortDate(t.planned_date!) : `KW ${isoWeek(t.planned_week!)}`} · {STATUS[t.status]}
                   </span>
-                  {t.notes && <p className="truncate text-sm text-gray-500">📝 {t.notes}</p>}
+                  {t.notes && <p className="truncate text-sm text-gray-500">
+                      <StickyNote aria-hidden="true" className="mr-1 inline size-3.5 align-[-2px]" />
+                      {t.notes}
+                    </p>}
                 </li>
               ))}
             </ul>

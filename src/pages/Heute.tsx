@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import BackupHint from '../components/BackupHint'
 import OverdueStack, { type Decision } from '../components/OverdueStack'
@@ -141,9 +142,9 @@ export default function Heute() {
                 aria-pressed={isTop}
                 aria-label={`${t.title} ${isTop ? 'aus den Top 3 nehmen' : 'zu den Top 3'}`}
                 title={!isTop && topCount >= 3 ? 'Schon 3 Top-Aufgaben' : 'Top 3 des Tages'}
-                className={`px-1 text-lg leading-none disabled:opacity-30 ${isTop ? 'text-amber-500' : 'text-gray-300 dark:text-gray-600'}`}
+                className={`px-1 disabled:opacity-30 ${isTop ? 'text-amber-500' : 'text-gray-300 dark:text-gray-600'}`}
               >
-                {isTop ? '★' : '☆'}
+                <Star aria-hidden="true" className="size-5" fill={isTop ? 'currentColor' : 'none'} />
               </button>
             </>
           )

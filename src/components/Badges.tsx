@@ -1,4 +1,6 @@
+import { Flame, Trophy } from 'lucide-react'
 import { useAchievements } from '../hooks/useAchievements'
+import BadgeIcon from './BadgeIcon'
 import { BADGES, bestWeek, doneStreaks, perfectStreaks } from '../lib/achievements'
 import { berlinToday, days, isoWeek, shortDate } from '../lib/dates'
 
@@ -24,15 +26,21 @@ export default function Badges() {
       </h2>
       <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
         <div className={tile}>
-          <dt className="text-gray-500">🏆 Beste Woche</dt>
+          <dt className="flex items-center gap-1 text-gray-500">
+            <Trophy aria-hidden="true" className="size-4 text-amber-500" /> Beste Woche
+          </dt>
           <dd className="font-semibold">{best ? `KW ${isoWeek(best.week)} mit ${best.count}` : '–'}</dd>
         </div>
         <div className={tile}>
-          <dt className="text-gray-500">🔥 Längste Streak</dt>
+          <dt className="flex items-center gap-1 text-gray-500">
+            <Flame aria-hidden="true" className="size-4 text-orange-600" /> Längste Streak
+          </dt>
           <dd className="font-semibold">{days(normal.longest)}</dd>
         </div>
         <div className={tile}>
-          <dt className="text-gray-500">💙 Längste perfekte Streak</dt>
+          <dt className="flex items-center gap-1 text-gray-500">
+            <Flame aria-hidden="true" className="size-4 text-blue-600" /> Längste perfekte Streak
+          </dt>
           <dd className="font-semibold">{days(perfect.longest)}</dd>
         </div>
       </dl>
@@ -46,9 +54,7 @@ export default function Badges() {
               className={`rounded-md border p-2 ${on ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950' : 'border-gray-200 dark:border-gray-800'}`}
             >
               <div className="flex items-start justify-between">
-                <span aria-hidden="true" className={`text-2xl ${on ? '' : 'opacity-30 grayscale'}`}>
-                  {b.icon}
-                </span>
+                <BadgeIcon kind={b.kind} className={`size-7 ${on ? 'text-amber-600 dark:text-amber-400' : 'text-gray-300 dark:text-gray-700'}`} />
                 {b.repeatable && on && <span className="text-sm font-bold">×{got.length}</span>}
               </div>
               <div className="text-sm font-semibold">
