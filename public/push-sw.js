@@ -10,8 +10,8 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(data.title || 'Ziele', {
       body: data.body || '',
-      icon: 'pwa-192x192.png',
-      badge: 'pwa-64x64.png',
+      icon: 'pwa-192x192.png', // coloured app icon as the large picture
+      badge: 'badge-96x96.png', // status bar: white silhouette, Android uses only its alpha channel
       tag: data.tag, // same tag replaces instead of stacking
       data: { url: data.url || '#/heute' },
     }),
