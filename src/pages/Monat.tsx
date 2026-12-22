@@ -188,7 +188,7 @@ export default function Monat() {
           placeholder="Neues Monatsziel"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
+          className="min-w-0 flex-1 rounded-md border border-gray-300 bg-transparent px-3 py-2 dark:border-gray-700"
         />
         <button
           type="submit"
