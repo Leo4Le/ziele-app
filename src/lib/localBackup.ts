@@ -66,3 +66,13 @@ export function backupHintDue(last: string | null, now = new Date()) {
   const t = last ? Date.parse(last) : NaN
   return Number.isNaN(t) || now.getTime() - t >= 7 * 86_400_000
 }
+
+/** Sign-in: other accounts' copies don't belong on this device (e.g. their session expired here). */
+export async function dropForeignBackups(owner: string) {
+  try {
+    const all = await tx<LocalBackup[]>('readonly', (s) => s.getAll() as IDBRequest<LocalBackup[]>)
+    for (const b of all.filter((x) => x.owner !== owner)) await tx('readwrite', (s) => s.delete(b.key))
+  } catch {
+    /* IndexedDB unavailable: nothing stored */
+  }
+}

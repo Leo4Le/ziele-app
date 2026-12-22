@@ -116,3 +116,4 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 
 - 2026-12-22: Wiederherstellen (lokal wie aus Datei) legt nur fehlende Einträge wieder an und ändert nichts Bestehendes – ein Backup kann so nie neuere Daten überschreiben. Lokale Backups sind pro Konto gespeichert und werden beim Abmelden gelöscht (Datenschutz auf geteilten Geräten).
 - 2026-12-22: Nächtliches Backup meldet sich mit dem App-Login des Besitzers an (Secret im privaten Repo), nicht mit dem Service-Role-Key: so gilt RLS, und ein geleaktes Secret öffnet nur die eigenen Daten statt der ganzen Datenbank. Dateien im App-Format, 90 Tage im Arbeitsstand, ältere in der Git-Historie.
+- 2026-12-22: Sicherheitsbefund Backups: Tages-Backup wird nur gespeichert, wenn vor und nach dem Schreiben noch dasselbe Konto angemeldet ist; Kopien anderer Konten werden direkt beim Login entfernt; beim Abmelden wird vor und nach signOut aufgeräumt.

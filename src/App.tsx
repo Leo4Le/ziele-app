@@ -11,7 +11,7 @@ import ThemeToggle from './components/ThemeToggle'
 import UndoToast from './components/UndoToast'
 import { adoptOwner, clearOfflineData, pending } from './lib/offline'
 import { disablePush, dropAllSubscriptions, dropForeignSubscription } from './lib/push'
-import { clearBackups } from './lib/localBackup'
+import { clearBackups, dropForeignBackups } from './lib/localBackup'
 import { supabase } from './lib/supabase'
 import Heute from './pages/Heute'
 import Login from './pages/Login'
@@ -37,6 +37,7 @@ export default function App() {
       if (s) {
         adoptOwner(s.user.id)
         void dropForeignSubscription() // e.g. another account's session expired on this device
+        void dropForeignBackups(s.user.id)
       } else void dropAllSubscriptions()
       setSession(s)
     })
@@ -84,6 +85,7 @@ export default function App() {
                   // fall back to a local sign-out so this device is signed out in any case.
                   const { error } = await within3s(supabase.auth.signOut())
                   if (error) await supabase.auth.signOut({ scope: 'local' })
+                  await clearBackups() // again: a backup started before sign-out may have finished meanwhile
                 }}
                 className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-gray-100"
               >

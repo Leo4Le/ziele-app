@@ -35,7 +35,8 @@ function save(key: string, value: unknown) {
 export const pending = () => read<Write[]>(QUEUE, [])
 
 const OWNER = 'offline-owner'
-const currentOwner = () => read<string | null>(OWNER, null)
+/** The account the offline data on this device belongs to (null = signed out). */
+export const currentOwner = () => read<string | null>(OWNER, null)
 
 /** On sign-out: forget cached rows and the queue, so nothing of this account stays on the device. */
 export function clearOfflineData() {
