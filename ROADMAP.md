@@ -133,3 +133,20 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-22: Erfolge neu aufgebaut (ersetzt die alten 13 berechneten Abzeichen): Momente werden als Zeilen in `achievement_events` (Migration 004, RLS, eindeutig je Nutzer+Schlüssel) gespeichert; der erste Abgleich trägt die Vergangenheit still nach, danach wird nur Neues gefeiert (kurze Karte + Konfetti, bei „Bewegung reduzieren“ nur die Karte; >3 auf einmal = eine Sammelmeldung). Ein anderes Gerät, das denselben Moment zuerst speichert, „gewinnt“ – dort kommt die Animation, hier nicht.
 - 2026-12-22: Streaks: normal = Tage mit ≥ 1 erledigten Aufgabe; perfekt = alle Tagesaufgaben des Tages erledigt, eine verschobene bricht, gestrichene zählen nicht, Tage ohne Tagesaufgaben überspringen, heute zählt erst wenn perfekt. Flammen in 5 Stufen (1/3/7/14/30 Tage), ab 7 Tagen mit Leuchten.
 - 2026-12-22: Wochen-Abzeichen zählen nach Erledigt-Datum (Berliner KW). Mehrfach: Wochenstart (erste Aufgabe der Woche), ≥ 10 in einer Woche, alle Wochenaufgaben einer geplanten Woche erledigt (eine verschobene verhindert es, sofort vergeben), 7-Tage-Streak (+1 je volle 7 Tage einer Serie), neuer Wochenrekord (nur wenn ein früherer Rekord übertroffen wird). Einmalig: erste Aufgabe, 10/50/100 insgesamt, erstes Ziel, Top 3, Frühaufsteher, Nachteule.
+
+## Wünsche vom 22.12. (Teil 2)
+
+- [x] Layout-Fehler Handy: Monat ließ sich seitlich scrollen; alle Seiten bei 360 px geprüft
+- [x] Belohnung beim Abhaken: Haken-Animation, Vibration, optionaler Ton (⚙), Fortschrittsring in Heute, große Feier für Tag/Woche geschafft und Monatsziel erreicht
+- [x] Woche neu: Wochenaufgaben oben, Tagesaufgaben der Woche nach Tag darunter; überall offene oben, erledigte rutschen animiert nach unten
+- [x] „Zuordnen“ → „Gehört zu“: immer sichtbar, Erklärsatz, nur offene Wochenaufgaben, Monatsziel/Wochenaufgabe direkt neu anlegen
+- [x] Kalender: Tagesaufgaben blau, Wochenaufgaben gelb, Monatsziele rot, Legende
+- [x] Einheitliche Icons (lucide-react) statt Emojis
+
+- 2026-12-22: Überlauf kam vom Eingabefeld im Monat: Eingabefelder sind im Flex-Layout nie schmaler als ihre Standardbreite (~20 Zeichen), dafür braucht es `min-w-0`. Prüfung per Skript: `scrollWidth > clientWidth` auf allen Seiten bei 360 px (angemeldet).
+- 2026-12-22: Icons aus `lucide-react` (einzige neue Abhängigkeit, nur genutzte Icons landen im Build), Strichstärke 1,8 für alle über `LucideProvider`. Abzeichen-Icons liegen in `components/BadgeIcon.tsx`, damit `lib/achievements.ts` ohne React bleibt.
+- 2026-12-22: Vibration (15 ms, Standard an) und Ton (WebAudio-„Pling“, Standard aus) sind Geräte-Einstellungen in `localStorage` (`lib/feedback.ts`), wie das Design. iPhone-Browser unterstützen keine Vibration.
+- 2026-12-22: „Tag geschafft“ = gleiche Regel wie die perfekte Streak (alle Tagesaufgaben erledigt, eine verschobene verhindert es, gestrichene zählen nicht). „Woche geschafft“ = vorhandenes Abzeichen „Woche fertig“. Monatsziel erreicht = jedes Ziel auf „erledigt“. Alle drei laufen über `achievement_events` (Schlüssel `day-all:<Datum>`, `goal-done:<id>`), kommen also je Tag/Woche/Ziel nur einmal, auch über beide Geräte; keine neue Migration nötig. Gefeiert wird nur, was zu gestern oder später gehört – ältere Momente (z. B. direkt nach dem Update) werden still eingetragen.
+- 2026-12-22: Sortierung offen → erledigt steckt in `TaskList` (`openFirst`, stabil, also bleiben z. B. die Top 3 oben); die Rutsch-Animation misst die Zeilenposition vor und nach dem Neuladen (FLIP), ohne Bibliothek.
+- 2026-12-22: „Gehört zu“ ist eine Auswahl unter dem Eingabefeld (kein eigener Dialog); „+ Neu …“ fragt per Eingabefenster nach dem Namen, wie „umbenennen“ im Monat. Hinweis: Der Fortschritt eines Monatsziels zählt weiterhin nur verknüpfte Wochenaufgaben, verknüpfte Tagesaufgaben zeigen nur, wofür sie sind.
+- 2026-12-22: Kalender: Wochenaufgaben stehen als gelbes Feld mit Anzahl am Montag der Woche (ganze Titel passen auf 360 px nicht), Monatsziele als rote Leiste über dem Raster; Farbe ist nie der einzige Hinweis (Legende, Überschriften, Screenreader-Text).

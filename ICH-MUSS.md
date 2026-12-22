@@ -157,41 +157,9 @@ Beim Push kam „Invalid username or token“ – die gespeicherte GitHub-Anmeld
 1. ⚙ → **Backup herunterladen (JSON)** und **Aufgaben als CSV**: beide Dateien öffnen sich bzw. landen im Download-Ordner. Die CSV in Excel/Numbers öffnen – Umlaute korrekt?
 2. Die JSON-Datei gleich wieder unter **Importieren** auswählen: Meldung „Nichts Neues zu importieren“ (nichts wird doppelt angelegt).
 
-## 26. Push-Benachrichtigungen einrichten *(einmalig, ca. 15 Minuten – WICHTIG: blockiert das Hochladen)*
+## 26. ~~Push-Benachrichtigungen einrichten~~ – erledigt am 22.12. (Schlüssel neu erzeugt, Test-Push kam an)
 
-Solange Schritt A nicht erledigt ist, pushe ich nichts. Die Werte, die du brauchst, stehen schon in Dateien auf deinem PC (nicht im Repo).
-
-**A. ~~Migration 002 ausführen~~ – erledigt am 22.12.**
-1. Datei `supabase/migrations/002_push.sql` öffnen → alles kopieren.
-2. Supabase → **SQL Editor** → **New query** → einfügen → **Run** („Success“).
-3. Schreib mir „Migration 002 ausgeführt“ – ab dann kann ich wieder pushen. Die restlichen Schritte kannst du danach in Ruhe machen.
-
-**B. Öffentlichen Push-Schlüssel in GitHub eintragen** *(Browser)*
-1. Öffne die Datei `.env.local` und kopiere den Wert hinter `VITE_VAPID_PUBLIC_KEY=` (lange Zeichenkette, ohne `=` davor).
-2. https://github.com/Leo4Le/ziele-app/settings/secrets/actions → **New repository secret** → Name `VITE_VAPID_PUBLIC_KEY`, Wert einfügen → **Add secret**.
-
-**C. Edge Function hochladen** *(hier im Chat, jeweils mit `!` davor)*
-1. `! npx supabase login` → im Browser bei Supabase anmelden und bestätigen.
-2. `! npx supabase secrets set --project-ref aauegkkpuledoqmjyzoq --env-file supabase/functions/send-push/.env`
-   (lädt VAPID-Schlüssel und Cron-Geheimnis hoch; die Datei liegt nur auf deinem PC)
-3. `! npx supabase functions deploy send-push --project-ref aauegkkpuledoqmjyzoq --no-verify-jwt`
-   (`--no-verify-jwt`, weil der Zeitplan ohne Login aufruft; die Funktion prüft stattdessen das Cron-Geheimnis)
-
-**D. Cron-Geheimnis im Supabase-Tresor ablegen** *(Supabase SQL Editor)*
-1. In `.env.local` den Wert hinter `CRON_SECRET=` kopieren.
-2. SQL Editor → **New query** → folgendes einfügen, `HIER_EINFÜGEN` durch den Wert ersetzen → **Run**:
-   ```sql
-   select vault.create_secret('HIER_EINFÜGEN', 'push_cron_secret');
-   ```
-
-**E. Zeitplan starten** *(Supabase SQL Editor)*
-1. Datei `supabase/migrations/003_push_cron.sql` kopieren → **New query** → einfügen → **Run**.
-
-**F. Am Handy einschalten** *(nach dem nächsten Deployment)*
-1. iPhone: Die App muss vom Home-Bildschirm geöffnet werden (installierte App), sonst gibt es kein Push. Android: geht auch im Browser.
-2. ⚙ → **🔔 Benachrichtigungen einrichten** → **Auf diesem Gerät einschalten** → Erlauben.
-3. Zeiten nach Wunsch anpassen → **Einstellungen speichern**.
-4. Schreib mir „Push eingerichtet“ – dann löse ich zum Test einen Lauf aus und prüfe, ob alles ankommt.
+Falls die Schlüssel je wieder neu müssen: Claude erzeugt sie und lädt sie per `npx supabase secrets set` hoch; du trägst nur `VITE_VAPID_PUBLIC_KEY` in GitHub neu ein, aktualisierst das Tresor-Geheimnis (`vault.update_secret`) und schaltest Push am Handy einmal aus und wieder ein.
 
 ## 27. Nächtliches Backup in ein privates Repo *(einmalig, ca. 5 Minuten)*
 
@@ -229,7 +197,7 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 4. **Streichen:** kleines „streichen“ auf der Karte → unten „Aufgabe gestrichen – Rückgängig“.
 5. **Gestrichen:** In **Woche** unten „Gestrichen (n)“ aufklappen → **Wiederherstellen** → Heute / Diese Woche / Datum wählen. Die Aufgabe taucht dort wieder auf.
 
-## 30. Migration 004 ausführen *(Supabase, WICHTIG – blockiert das Hochladen der Erfolge)*
+## 30. ~~Migration 004 ausführen~~ – erledigt am 22.12.
 
 1. Datei `supabase/migrations/004_achievements.sql` öffnen → alles kopieren.
 2. Supabase → **SQL Editor** → **New query** → einfügen → **Run** („Success“).
@@ -242,3 +210,15 @@ Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Re
 3. Die erste erledigte Aufgabe einer neuen Woche (z. B. am Montag) zeigt oben kurz „Glückwunsch, erste Aufgabe diese Woche geschafft!“ mit Konfetti. Am anderen Gerät kommt die Meldung danach **nicht** noch einmal.
 4. **Statistik** ganz unten: „Erfolge“ mit Beste Woche, längsten Streaks und allen Abzeichen (farbig mit Datum und ×Anzahl bzw. grau mit Hinweis).
 5. Mit „Bewegung reduzieren“ (iPhone: Einstellungen → Bedienungshilfen → Bewegung) kommt nur die Meldung, ohne Konfetti und Animation.
+
+## 32. Wünsche vom 22.12. (Teil 2) testen *(nach dem nächsten Deployment)*
+
+1. **Breite:** Am Handy in jedem Reiter (besonders **Monat**) seitlich wischen – nichts lässt sich nach rechts schieben, kein weißer Balken.
+2. **Icons:** Lupe, Mond/Sonne und Zahnrad oben sowie die Navigation unten sehen einheitlich aus (dünne Linien-Icons). Das Design-Icon wechselt bei jedem Tippen: System → Hell → Dunkel.
+3. **Abhaken:** Aufgabe abhaken → Haken „ploppt“, kurzes Konfetti, Android vibriert kurz (iPhone kann das im Browser nicht). Unter ⚙ → **Beim Abhaken** „Leiser Ton“ einschalten → beim nächsten Abhaken ein kurzes „Pling“. Beides wieder ausschalten können.
+4. **Ring:** In **Heute** oben rechts füllt sich der Ring mit jeder erledigten Aufgabe (z. B. 3/5), bei allen erledigt wird er grün.
+5. **Tag geschafft:** Letzte offene Aufgabe von heute abhaken → große Karte „Tag geschafft!“ in der Mitte mit Konfetti. Wieder öffnen und erneut abhaken → kommt **nicht** noch einmal. Dasselbe in **Woche** mit der letzten Wochenaufgabe („Woche geschafft!“) und in **Monat** mit „erledigt“ bei einem Ziel („Monatsziel erreicht: …“).
+6. **Woche:** Oben „Wochenaufgaben“, darunter „Tagesaufgaben“ nach Tag (heute blau markiert). Abgehakte rutschen in jeder Liste kurz animiert ans Ende.
+7. **Gehört zu (Heute, unter dem Eingabefeld):** Auch ganz ohne Ziele sichtbar. „+ Neues Monatsziel …“ bzw. „+ Neue Wochenaufgabe …“ wählen → Namen eingeben → ist sofort ausgewählt. Erledigte Wochenaufgaben stehen nicht mehr in der Liste.
+8. **Kalender** (Monat → Kalenderansicht): Legende oben, Monatsziele rot, Tagesaufgaben blau, am Montag ein gelbes Feld mit der Zahl der Wochenaufgaben; Tag antippen → darunter Tages- und Wochenaufgaben.
+9. Mit „Bewegung reduzieren“: keine Rutsch-Animation, kein Konfetti, Feier nur als schlichte Karte.

@@ -32,3 +32,6 @@ dist-ssr
 
 # Edge-Function-Secrets (werden mit `supabase secrets set --env-file` hochgeladen)
 supabase/functions/**/.env
+
+# Supabase CLI (Login-Infos, Projekt-Verknüpfung)
+supabase/.temp

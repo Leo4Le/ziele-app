@@ -20,6 +20,7 @@ Sprache der Oberfläche: **Deutsch**. Zeitzone: **Europe/Berlin**. Wochen beginn
 | Login | Supabase Auth mit E-Mail + Passwort (Konto einmalig im Supabase-Dashboard angelegt, Registrierung aus). Magic Link (PKCE) nur als Ausweg; Code aus der Mail geht nicht, weil Mail-Vorlagen ohne eigenes SMTP nicht editierbar sind – nur der Besitzer nutzt die App |
 | Routing | `HashRouter` (wegen GitHub Pages, sonst 404 beim Neuladen von Unterseiten) |
 | Diagramme | Recharts |
+| Icons | `lucide-react` (einheitliche Linien-Icons, Strichstärke 1,8 über `LucideProvider` in `main.tsx`), keine Emojis als Icons |
 | Datum | Eigene Helfer in `src/lib/dates.ts` (`Intl`, Europe/Berlin, Datumswerte als `YYYY-MM-DD`-Strings), kein date-fns |
 | Styling | Tailwind CSS, mobile-first, Dark Mode |
 | Hosting | GitHub Pages unter `https://<github-name>.github.io/<repo-name>/` |
@@ -163,7 +164,7 @@ src/
     dates.ts       Datum als 'YYYY-MM-DD', Europe/Berlin, Wochen/Monate, Countdown
     stats.ts       Statistik (reine Funktionen)
     recap.ts       Monats-Recap/Jahresrückblick, Wortzählung (stopwords.ts)
-    recurring.ts, achievements.ts, pomodoro.ts, backup.ts, search.ts   je eine Funktion/Feature, mit Tests
+    recurring.ts, achievements.ts, feedback.ts, pomodoro.ts, backup.ts, search.ts   je eine Funktion/Feature, mit Tests
   hooks/           useRunner (laden + schreiben + Fehler), useTags, useSwipe
   types.ts         Typen für alle Tabellen
 supabase/
