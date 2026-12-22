@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import BackupHint from '../components/BackupHint'
 import RecapHint from '../components/RecapHint'
 import TaskDetail from '../components/TaskDetail'
 import TaskList, { ErrorBox } from '../components/TaskList'
@@ -103,6 +104,7 @@ export default function Heute() {
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold">Heute</h1>
       <RecapHint />
+      <BackupHint />
       {openMinutes > 0 && (
         <p className="-mt-4 text-sm text-gray-500">Geschätzt noch {duration(openMinutes)} für heute</p>
       )}
