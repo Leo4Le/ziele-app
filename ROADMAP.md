@@ -107,3 +107,12 @@ Selbst getroffene Entscheidungen, damit sie nachvollziehbar bleiben.
 - 2026-12-22: Sicherheitsbefunde Push: Edge Function schickt nur an bekannte Push-Dienste (allowedEndpoint, getestet; zusätzlich Prüfregel in 002) mit 5 s Timeout. Vor dem Abmelden wird das Push-Abo des Geräts entfernt; bei Kontowechsel wird ein altes Browser-Abo verworfen; enablePush übernimmt kein Abo, das dem aktuellen Konto nicht gehört.
 - 2026-12-22: Abmelden hängt nicht mehr am Push-Aufräumen (max. 3 s, Fehler werden ignoriert, signOut läuft immer). Statt beim Kontowechsel einmalig zu verwerfen, prüft die App bei jedem Login, ob das Browser-Abo dem aktuellen Konto gehört (per RLS sichtbar), und verwirft es sonst.
 - 2026-12-22: Abmelden: Browser-Abo wird zuerst lokal gekündigt (ohne Netz), globales signOut mit 3-s-Frist, bei Fehler lokales signOut. Ohne Sitzung kündigt die App jedes Push-Abo. Cache-Ergebnisse und Schreibzugriffe sind an das angemeldete Konto gebunden: Abfragen, die nach dem Abmelden zurückkommen, werden verworfen; ohne Konto wird nichts geschrieben oder eingereiht (im Browser-Test gefunden, getestet).
+
+## Nachträge (22.12.)
+
+- [x] Automatisches Backup: beim ersten Öffnen am Tag Kopie aller Daten in IndexedDB, letzte 7 Tage, Wiederherstellen unter ⚙
+- [x] Wöchentlicher Hinweis „Backup speichern?“ mit JSON-Download
+- [x] Nächtliches Backup per GitHub Action in privates Repo `ziele-app-backup` (Vorlage `tools/backup-repo/`, Einrichtung durch Besitzer)
+
+- 2026-12-22: Wiederherstellen (lokal wie aus Datei) legt nur fehlende Einträge wieder an und ändert nichts Bestehendes – ein Backup kann so nie neuere Daten überschreiben. Lokale Backups sind pro Konto gespeichert und werden beim Abmelden gelöscht (Datenschutz auf geteilten Geräten).
+- 2026-12-22: Nächtliches Backup meldet sich mit dem App-Login des Besitzers an (Secret im privaten Repo), nicht mit dem Service-Role-Key: so gilt RLS, und ein geleaktes Secret öffnet nur die eigenen Daten statt der ganzen Datenbank. Dateien im App-Format, 90 Tage im Arbeitsstand, ältere in der Git-Historie.

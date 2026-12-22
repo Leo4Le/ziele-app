@@ -192,3 +192,31 @@ Solange Schritt A nicht erledigt ist, pushe ich nichts. Die Werte, die du brauch
 2. ⚙ → **🔔 Benachrichtigungen einrichten** → **Auf diesem Gerät einschalten** → Erlauben.
 3. Zeiten nach Wunsch anpassen → **Einstellungen speichern**.
 4. Schreib mir „Push eingerichtet“ – dann löse ich zum Test einen Lauf aus und prüfe, ob alles ankommt.
+
+## 27. Nächtliches Backup in ein privates Repo *(einmalig, ca. 5 Minuten)*
+
+Jede Nacht sichert eine GitHub Action alle Daten als JSON in ein **privates** Repo. Die Vorlage liegt in `tools/backup-repo/`.
+
+**Wichtig vorab:** Die Action meldet sich mit deinem App-Login an (so sieht sie wegen RLS nur deine Daten). Dafür liegt dein Passwort als verschlüsseltes Secret im privaten Repo. Nimm für die App ein Passwort, das du nirgends sonst benutzt.
+
+**A. Privates Repo anlegen** *(Browser)*
+1. github.com → **+** → **New repository**.
+2. Name `ziele-app-backup`, **Private** auswählen, **nichts** hinzufügen (keine README) → **Create repository**.
+
+**B. Vier Secrets eintragen** *(Browser)*
+1. https://github.com/Leo4Le/ziele-app-backup/settings/secrets/actions → jeweils **New repository secret**:
+   - `SUPABASE_URL` = `https://aauegkkpuledoqmjyzoq.supabase.co`
+   - `SUPABASE_ANON_KEY` = der Wert hinter `VITE_SUPABASE_ANON_KEY=` in `.env.local`
+   - `BACKUP_EMAIL` = die E-Mail, mit der du dich in der App anmeldest
+   - `BACKUP_PASSWORD` = dein App-Passwort
+2. Schreib mir „Backup-Repo angelegt“ – dann lade ich die Vorlage hoch und starte den ersten Lauf.
+
+**C. Prüfen** *(Browser, nach meinem Upload)*
+1. Im Repo **Actions** → **Nächtliches Backup**: der erste Lauf hat einen grünen Haken.
+2. Im Ordner `backups/` liegt eine Datei mit dem heutigen Datum.
+3. Wiederherstellen im Notfall: Datei herunterladen → App ⚙ → **Importieren**.
+
+## 28. Automatisches Backup und Wochenhinweis ansehen *(nach dem nächsten Deployment)*
+
+1. App öffnen, dann ⚙ → **Automatische Backups**: ein Eintrag mit dem heutigen Datum.
+2. In **Heute** steht einmal pro Woche „Backup speichern?“ → **Speichern** lädt eine Datei herunter, **Später** blendet den Hinweis für 7 Tage aus.
